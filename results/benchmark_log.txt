@@ -1,0 +1,83 @@
+Benchmark probabilističkih filtera -> results/
+
+[fpr] n=1000000, upita van skupa=20000000
+  Bloom(k=1)   bpk=  2.00  fpr=3.935e-01  (teorija 3.935e-01)
+  Bloom(k=3)   bpk=  4.00  fpr=1.469e-01  (teorija 1.469e-01)
+  Bloom(k=4)   bpk=  6.00  fpr=5.600e-02  (teorija 5.606e-02)
+  Bloom(k=6)   bpk=  8.00  fpr=2.155e-02  (teorija 2.158e-02)
+  Bloom(k=7)   bpk= 10.00  fpr=8.198e-03  (teorija 8.194e-03)
+  Bloom(k=8)   bpk= 12.00  fpr=3.154e-03  (teorija 3.142e-03)
+  Bloom(k=10)  bpk= 14.00  fpr=1.197e-03  (teorija 1.201e-03)
+  Bloom(k=11)  bpk= 16.00  fpr=4.535e-04  (teorija 4.587e-04)
+  Bloom(k=12)  bpk= 18.00  fpr=1.778e-04  (teorija 1.761e-04)
+  Bloom(k=14)  bpk= 20.00  fpr=6.605e-05  (teorija 6.714e-05)
+  Bloom(k=15)  bpk= 22.00  fpr=2.660e-05  (teorija 2.570e-05)
+  Bloom(k=17)  bpk= 24.00  fpr=1.065e-05  (teorija 9.839e-06)
+  Cuckoo4      bpk=  4.21  fpr=3.975e-01  (teorija 4.081e-01)
+  Cuckoo6      bpk=  6.32  fpr=1.136e-01  (teorija 1.145e-01)
+  Cuckoo8      bpk=  8.42  fpr=2.935e-02  (teorija 2.942e-02)
+  Cuckoo10     bpk= 10.53  fpr=7.389e-03  (teorija 7.405e-03)
+  Cuckoo12     bpk= 12.63  fpr=1.850e-03  (teorija 1.854e-03)
+  Cuckoo14     bpk= 14.74  fpr=4.668e-04  (teorija 4.638e-04)
+  Cuckoo16     bpk= 16.84  fpr=1.178e-04  (teorija 1.160e-04)
+  Xor4         bpk=  4.92  fpr=6.245e-02  (teorija 6.250e-02)
+  Xor6         bpk=  7.38  fpr=1.562e-02  (teorija 1.562e-02)
+  Xor8         bpk=  9.84  fpr=3.899e-03  (teorija 3.906e-03)
+  Xor10        bpk= 12.30  fpr=9.756e-04  (teorija 9.766e-04)
+  Xor12        bpk= 14.76  fpr=2.434e-04  (teorija 2.441e-04)
+  Xor14        bpk= 17.22  fpr=6.140e-05  (teorija 6.104e-05)
+  Xor16        bpk= 19.68  fpr=1.575e-05  (teorija 1.526e-05)
+
+[bloom_k] n=1000000
+  bpk=8: optimalno k = 6
+  bpk=12: optimalno k = 8
+  bpk=16: optimalno k = 11
+
+[cuckoo_load] kapacitet=2000000 slotova
+  filter pun pri popunjenosti 96.26%
+
+[xor_peeling]
+  n=10000 gotovo (100 pokušaja po tački)
+  n=100000 gotovo (100 pokušaja po tački)
+  n=1000000 gotovo (40 pokušaja po tački)
+
+[speed]
+  Bloom10    n=10000     bpk=10.00 fpr=8.35e-03  izgradnja    6.6 ns/ključ  upit+   7.3 ns  upit-  18.1 ns
+  Bloom16    n=10000     bpk=16.00 fpr=4.43e-04  izgradnja   10.2 ns/ključ  upit+  10.0 ns  upit-  17.8 ns
+  Cuckoo8    n=10000     bpk= 8.42 fpr=2.96e-02  izgradnja   29.3 ns/ključ  upit+   4.5 ns  upit-   4.6 ns
+  Cuckoo12   n=10000     bpk=12.63 fpr=1.91e-03  izgradnja   30.1 ns/ključ  upit+   4.5 ns  upit-   4.6 ns
+  Cuckoo16   n=10000     bpk=16.84 fpr=1.16e-04  izgradnja   26.4 ns/ključ  upit+   4.4 ns  upit-   4.5 ns
+  Xor8       n=10000     bpk= 9.86 fpr=3.96e-03  izgradnja   36.1 ns/ključ  upit+   3.6 ns  upit-   3.7 ns
+  Xor16      n=10000     bpk=19.73 fpr=1.45e-05  izgradnja   37.6 ns/ključ  upit+   3.9 ns  upit-   3.9 ns
+  Bloom10    n=100000    bpk=10.00 fpr=8.17e-03  izgradnja    7.3 ns/ključ  upit+   8.4 ns  upit-  20.1 ns
+  Bloom16    n=100000    bpk=16.00 fpr=4.60e-04  izgradnja   12.1 ns/ključ  upit+  12.3 ns  upit-  21.6 ns
+  Cuckoo8    n=100000    bpk= 8.42 fpr=2.94e-02  izgradnja   31.5 ns/ključ  upit+   4.7 ns  upit-   4.7 ns
+  Cuckoo12   n=100000    bpk=12.63 fpr=1.83e-03  izgradnja   38.3 ns/ključ  upit+   4.7 ns  upit-   4.9 ns
+  Cuckoo16   n=100000    bpk=16.84 fpr=1.22e-04  izgradnja   33.7 ns/ključ  upit+   4.6 ns  upit-   4.7 ns
+  Xor8       n=100000    bpk= 9.84 fpr=3.82e-03  izgradnja   52.5 ns/ključ  upit+   3.9 ns  upit-   3.9 ns
+  Xor16      n=100000    bpk=19.68 fpr=1.50e-05  izgradnja   48.4 ns/ključ  upit+   4.3 ns  upit-   4.4 ns
+  Bloom10    n=1000000   bpk=10.00 fpr=8.25e-03  izgradnja    9.8 ns/ključ  upit+   9.5 ns  upit-  21.9 ns
+  Bloom16    n=1000000   bpk=16.00 fpr=4.43e-04  izgradnja   17.2 ns/ključ  upit+  16.0 ns  upit-  24.0 ns
+  Cuckoo8    n=1000000   bpk= 8.42 fpr=2.93e-02  izgradnja   37.2 ns/ključ  upit+   5.5 ns  upit-   5.5 ns
+  Cuckoo12   n=1000000   bpk=12.63 fpr=1.82e-03  izgradnja   42.6 ns/ključ  upit+   6.0 ns  upit-   6.0 ns
+  Cuckoo16   n=1000000   bpk=16.84 fpr=1.21e-04  izgradnja   44.5 ns/ključ  upit+   7.5 ns  upit-   7.2 ns
+  Xor8       n=1000000   bpk= 9.84 fpr=3.90e-03  izgradnja   83.0 ns/ključ  upit+   4.2 ns  upit-   4.4 ns
+  Xor16      n=1000000   bpk=19.68 fpr=1.15e-05  izgradnja   88.8 ns/ključ  upit+   9.1 ns  upit-   8.9 ns
+  Bloom10    n=10000000  bpk=10.00 fpr=8.18e-03  izgradnja   23.9 ns/ključ  upit+  21.1 ns  upit-  33.7 ns
+  Bloom16    n=10000000  bpk=16.00 fpr=4.62e-04  izgradnja   46.4 ns/ključ  upit+  40.0 ns  upit-  41.6 ns
+  Cuckoo8    n=10000000  bpk= 8.42 fpr=2.94e-02  izgradnja   77.8 ns/ključ  upit+  12.1 ns  upit-  12.2 ns
+  Cuckoo12   n=10000000  bpk=12.63 fpr=1.85e-03  izgradnja   90.5 ns/ključ  upit+  12.2 ns  upit-  12.2 ns
+  Cuckoo16   n=10000000  bpk=16.84 fpr=1.15e-04  izgradnja   95.4 ns/ključ  upit+  11.4 ns  upit-  11.6 ns
+  Xor8       n=10000000  bpk= 9.84 fpr=3.91e-03  izgradnja  213.9 ns/ključ  upit+  12.4 ns  upit-  12.2 ns
+  Xor16      n=10000000  bpk=19.68 fpr=1.42e-05  izgradnja  216.5 ns/ključ  upit+  14.3 ns  upit-  13.7 ns
+  Bloom10    n=30000000  bpk=10.00 fpr=8.19e-03  izgradnja   36.8 ns/ključ  upit+  31.5 ns  upit-  39.2 ns
+  Bloom16    n=30000000  bpk=16.00 fpr=4.55e-04  izgradnja   82.0 ns/ključ  upit+  72.8 ns  upit-  47.7 ns
+  Cuckoo8    n=30000000  bpk= 8.42 fpr=2.94e-02  izgradnja  152.4 ns/ključ  upit+  12.3 ns  upit-  11.9 ns
+  Cuckoo12   n=30000000  bpk=12.63 fpr=1.87e-03  izgradnja  194.0 ns/ključ  upit+  15.1 ns  upit-  14.8 ns
+  Cuckoo16   n=30000000  bpk=16.84 fpr=1.19e-04  izgradnja  192.1 ns/ključ  upit+  16.3 ns  upit-  14.6 ns
+  Xor8       n=30000000  bpk= 9.84 fpr=3.92e-03  izgradnja  243.6 ns/ključ  upit+  18.3 ns  upit-  17.5 ns
+  Xor16      n=30000000  bpk=19.68 fpr=1.34e-05  izgradnja  261.0 ns/ključ  upit+  34.4 ns  upit-  38.0 ns
+
+real	3m50.747s
+user	3m38.954s
+sys	0m5.282s

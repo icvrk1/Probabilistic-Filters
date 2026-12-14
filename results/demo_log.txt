@@ -1,0 +1,21 @@
+Rječnik: 370105 riječi -> skup S = 185052 riječi, 185053 upita van skupa
+Egzaktno: sirovi tekst 1707.1 KB, std::unordered_set ≈ 11512.3 KB
+
+filter      memorija bit/ključ  lažno-  lažno+        FPR   primjeri lažno pozitivnih
+Bloom10     225.9 KB     10.00        0     1506    0.8138%   elderbrotherhood, brasiers, idosaccharic, alcyonic, crossopterygian
+Bloom16     361.4 KB     16.00        0       94    0.0508%   weakhearted, autarchoglossa, resweeping, cacodemon, decasepalous
+Cuckoo8     190.2 KB      8.42        0     5494    2.9689%   rematriculated, snowless, unprotrusive, orchestrate, poecilopoda
+Cuckoo12    285.3 KB     12.63        0      365    0.1972%   poecilopoda, forgoer, ritard, ektexine, indecency
+Cuckoo16    380.5 KB     16.84        0       22    0.0119%   adsbud, putrefying, unjoyed, scribblatory, ramus
+Xor8        222.3 KB      9.84        0      669    0.3615%   attain, ooliths, circumradius, somital, vituperious
+Xor16       444.6 KB     19.68        0        4    0.0022%   courbash, ovenstone, unpaintedly, pert
+
+Pojedinačni upiti (Xor8 / Cuckoo12 / tačan odgovor):
+  teian            da    da    da
+  unrepent         da    da    da
+  holia            ne    ne    ne
+  nonjudicable     ne    ne    ne
+  qwertyuiop       ne    ne    ne
+  probabilistic    da    da    da
+
+Brisanje iz Cuckoo12: "teian" prije=da, poslije=ne

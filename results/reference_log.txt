@@ -1,0 +1,14 @@
+Poređenje sa referentnim implementacijama, n=985000, 10000000 upita
+  Bloom10        nasa        bpk= 10.00  fpr=8.227e-03  lažno-=0  izgr.=  10.0 ns  upit+= 10.1 ns  upit-= 22.0 ns
+  Bloom10        referentna  bpk= 10.00  fpr=8.190e-03  lažno-=0  izgr.=   9.9 ns  upit+=  6.8 ns  upit-= 20.0 ns
+  Bloom16        nasa        bpk= 16.00  fpr=4.621e-04  lažno-=0  izgr.=  20.5 ns  upit+= 19.3 ns  upit-= 23.8 ns
+  Bloom16        referentna  bpk= 16.00  fpr=4.620e-04  lažno-=0  izgr.=  16.5 ns  upit+= 13.4 ns  upit-= 21.5 ns
+  Cuckoo12       nasa        bpk= 12.63  fpr=1.828e-03  lažno-=0  izgr.=  44.1 ns  upit+=  5.8 ns  upit-=  6.2 ns
+  Cuckoo12       referentna  bpk= 12.77  fpr=1.847e-03  lažno-=0  izgr.=  36.8 ns  upit+=  5.6 ns  upit-=  5.5 ns
+  Cuckoo16       nasa        bpk= 16.84  fpr=1.134e-04  lažno-=0  izgr.=  47.8 ns  upit+=  7.0 ns  upit-=  8.6 ns
+  Cuckoo16       referentna  bpk= 17.03  fpr=1.161e-04  lažno-=0  izgr.=  38.5 ns  upit+=  7.4 ns  upit-=  6.7 ns
+  Xor8           nasa        bpk=  9.84  fpr=3.886e-03  lažno-=0  izgr.=  84.5 ns  upit+=  4.7 ns  upit-=  4.7 ns
+  Xor8           referentna  bpk=  9.84  fpr=3.890e-03  lažno-=0  izgr.=  57.8 ns  upit+=  4.6 ns  upit-=  4.2 ns
+  Xor16          nasa        bpk= 19.68  fpr=1.470e-05  lažno-=0  izgr.=  78.7 ns  upit+=  9.1 ns  upit-=  9.0 ns
+  Xor16          referentna  bpk= 19.68  fpr=1.450e-05  lažno-=0  izgr.=  60.8 ns  upit+=  8.5 ns  upit-=  8.4 ns
+  BinaryFuse8    referentna  bpk=  9.05  fpr=3.924e-03  lažno-=0  izgr.=  48.6 ns  upit+=  3.9 ns  upit-=  3.8 ns

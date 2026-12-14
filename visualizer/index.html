@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bloom, Cuckoo &amp; XOR Filters</title>
+<meta name="description" content="Step-by-step visualizer and benchmark showcase for the Bloom, Cuckoo and XOR filter implementations in this repository.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <h1>Bloom, Cuckoo &amp; XOR Filters</h1>
+    <nav class="tabs" aria-label="Views">
+      <a href="#bloom" data-tab="bloom">Bloom</a>
+      <a href="#cuckoo" data-tab="cuckoo">Cuckoo</a>
+      <a href="#xor" data-tab="xor">XOR</a>
+      <a href="#benchmarks" data-tab="benchmarks">Benchmarks</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================================================================ Bloom -->
+  <section class="view" data-view="bloom" aria-label="Bloom filter">
+    <header class="view-head">
+      <h2>Bloom filter</h2>
+      <p>Each word sets 3 bits in one shared bit array. A word is “probably in the set” only if all 3 of its bits are 1.</p>
+    </header>
+    <div class="stage-card">
+      <div class="toolbar">
+        <form class="op-form" data-op-form autocomplete="off">
+          <label class="visually-hidden" for="bloom-word">Word</label>
+          <input id="bloom-word" class="word-input" data-word maxlength="14" value="lemon" spellcheck="false">
+          <button type="submit" class="btn btn--primary" data-action="insert">Insert</button>
+          <button type="button" class="btn" data-action="query">Query</button>
+          <button type="button" class="btn" data-action="delete" disabled title="A Bloom filter cannot delete: one bit can belong to several words.">Delete</button>
+        </form>
+        <div class="player" id="bloom-player" data-player></div>
+      </div>
+      <div class="stage-wrap"><svg class="stage" data-stage viewBox="0 0 1000 310" role="img" aria-label="Bloom filter: word, three hash functions and the bit array"></svg></div>
+      <div class="narration" data-narration aria-live="polite"></div>
+    </div>
+    <div class="meta">
+      <p class="meta-stats" data-stats></p>
+      <div class="meta-actions">
+        <button type="button" class="link" data-action="falsepos">Find a false positive</button>
+        <button type="button" class="link" data-action="sample">Add sample words</button>
+        <details class="settings">
+          <summary>Settings</summary>
+          <div class="settings-panel">
+            <div class="param">
+              <span>Bits in the array (m)</span>
+              <div class="seg" data-param="m">
+                <button type="button" data-value="64" aria-pressed="true">64</button>
+                <button type="button" data-value="128" aria-pressed="false">128</button>
+              </div>
+            </div>
+            <p class="hint">Built as BloomFilter(m/8, 8, 3): 64 bits is the smallest array the C++ class makes. Changing m empties the filter.</p>
+          </div>
+        </details>
+      </div>
+      <div class="meta-keys"><span class="label">In the set</span><span class="chips" data-keys></span></div>
+    </div>
+  </section>
+
+  <!-- =============================================================== Cuckoo -->
+  <section class="view" data-view="cuckoo" aria-label="Cuckoo filter" hidden>
+    <header class="view-head">
+      <h2>Cuckoo filter</h2>
+      <p>Each word is stored as a short fingerprint in one of two buckets. When both are full, a stored fingerprint is kicked out to its own other bucket.</p>
+    </header>
+    <div class="stage-card">
+      <div class="toolbar">
+        <form class="op-form" data-op-form autocomplete="off">
+          <label class="visually-hidden" for="cuckoo-word">Word</label>
+          <input id="cuckoo-word" class="word-input" data-word maxlength="14" value="mango" spellcheck="false">
+          <button type="submit" class="btn btn--primary" data-action="insert">Insert</button>
+          <button type="button" class="btn" data-action="query">Query</button>
+          <button type="button" class="btn" data-action="delete">Delete</button>
+        </form>
+        <div class="player" id="cuckoo-player" data-player></div>
+      </div>
+      <div class="stage-wrap"><svg class="stage" data-stage viewBox="0 0 1000 520" role="img" aria-label="Cuckoo filter: fingerprint, the two candidate buckets and the bucket table"></svg></div>
+      <div class="narration" data-narration aria-live="polite"></div>
+    </div>
+    <div class="meta">
+      <p class="meta-stats" data-stats></p>
+      <div class="meta-actions">
+        <button type="button" class="link" data-action="falsepos">Find a false positive</button>
+        <button type="button" class="link" data-action="sample">Add sample words</button>
+        <details class="settings">
+          <summary>Settings</summary>
+          <div class="settings-panel">
+            <div class="param">
+              <span>Buckets</span>
+              <div class="seg" data-param="buckets">
+                <button type="button" data-value="6" aria-pressed="false">6</button>
+                <button type="button" data-value="8" aria-pressed="true">8</button>
+                <button type="button" data-value="12" aria-pressed="false">12</button>
+              </div>
+            </div>
+            <div class="param">
+              <span>Fingerprint bits</span>
+              <div class="seg" data-param="fpBits">
+                <button type="button" data-value="4" aria-pressed="false">4</button>
+                <button type="button" data-value="8" aria-pressed="true">8</button>
+              </div>
+            </div>
+            <p class="hint">Our second bucket is (hash(f) − h₁) mod m, so any number of buckets works; the paper’s h₁ ⊕ hash(f) needs a power of two. Changing a setting empties the filter.</p>
+          </div>
+        </details>
+      </div>
+      <div class="meta-keys"><span class="label">In the set</span><span class="chips" data-keys></span></div>
+    </div>
+  </section>
+
+  <!-- ================================================================== XOR -->
+  <section class="view" data-view="xor" aria-label="XOR filter" hidden>
+    <header class="view-head">
+      <h2>XOR filter</h2>
+      <p>Built once from a fixed set. Each word points to one cell in each of 3 blocks, and the cells are filled so that the 3 cells XOR to the word’s fingerprint.</p>
+    </header>
+    <div class="stage-card">
+      <div class="toolbar">
+        <form class="op-form" data-op-form autocomplete="off">
+          <label class="visually-hidden" for="xor-word">Word</label>
+          <input id="xor-word" class="word-input" data-word maxlength="14" value="kiwi" spellcheck="false">
+          <button type="submit" class="btn btn--primary" data-action="insert">Insert</button>
+          <button type="button" class="btn" data-action="query">Query</button>
+          <button type="button" class="btn" data-action="delete" disabled title="An XOR filter is static: no delete, and an insert rebuilds the whole filter.">Delete</button>
+        </form>
+        <div class="player" id="xor-player" data-player></div>
+      </div>
+      <div class="stage-wrap"><svg class="stage" data-stage viewBox="0 0 1000 390" role="img" aria-label="XOR filter: words as hyperedges over three blocks of cells, and the fingerprint array"></svg></div>
+      <div class="stack-row" data-stack></div>
+      <div class="narration" data-narration aria-live="polite"></div>
+    </div>
+    <div class="meta">
+      <p class="meta-stats" data-stats></p>
+      <div class="meta-actions">
+        <button type="button" class="link" data-action="falsepos">Find a false positive</button>
+        <button type="button" class="link" data-action="sample">Load sample set</button>
+        <details class="settings">
+          <summary>Settings</summary>
+          <div class="settings-panel">
+            <div class="param">
+              <span>Fingerprint bits</span>
+              <div class="seg" data-param="fpBits">
+                <button type="button" data-value="4" aria-pressed="false">4</button>
+                <button type="button" data-value="8" aria-pressed="true">8</button>
+              </div>
+            </div>
+            <p class="hint">With 4 bits, 1 query in 16 is a false positive; with 8 bits, 1 in 256.</p>
+          </div>
+        </details>
+      </div>
+      <div class="meta-keys"><span class="label">In the set</span><span class="chips" data-keys></span></div>
+    </div>
+  </section>
+
+  <!-- =========================================================== Benchmarks -->
+  <section class="view" data-view="benchmarks" aria-label="Benchmark results" hidden>
+    <header class="view-head">
+      <h2>Benchmarks</h2>
+      <p>Measured results of the C++ implementations in this repository: memory, accuracy and speed.</p>
+    </header>
+    <div data-bench></div>
+  </section>
+</main>
+
+<script src="data/benchmarks.js"></script>
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/bloom.js"></script>
+<script src="js/cuckoo.js"></script>
+<script src="js/xor.js"></script>
+<script src="js/benchmarks.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
