@@ -1,0 +1,284 @@
+% references.bib — literatura za izvještaj o probabilističkim filterima.
+% Svi naučni radovi provjereni su (decembar 2026.) preko Crossref API-ja,
+% arXiv API-ja i stranica izdavača/DBLP; softverski izvori preko GitHub API-ja.
+
+% ---------------------------------------------------------------------------
+% Bloom filter i teorijska osnova
+% ---------------------------------------------------------------------------
+
+@article{bloom1970,
+  author    = {Burton H. Bloom},
+  title     = {Space/Time Trade-offs in Hash Coding with Allowable Errors},
+  journal   = {Communications of the ACM},
+  volume    = {13},
+  number    = {7},
+  pages     = {422--426},
+  year      = {1970},
+  doi       = {10.1145/362686.362692}
+}
+
+@inproceedings{carter1978,
+  author    = {Larry Carter and Robert Floyd and John Gill and George Markowsky and Mark Wegman},
+  title     = {Exact and Approximate Membership Testers},
+  booktitle = {Proceedings of the 10th Annual ACM Symposium on Theory of Computing (STOC '78)},
+  pages     = {59--65},
+  year      = {1978},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  doi       = {10.1145/800133.804332}
+}
+
+@article{broder2004,
+  author    = {Andrei Broder and Michael Mitzenmacher},
+  title     = {Network Applications of {B}loom Filters: A Survey},
+  journal   = {Internet Mathematics},
+  volume    = {1},
+  number    = {4},
+  pages     = {485--509},
+  year      = {2004},
+  doi       = {10.1080/15427951.2004.10129096}
+}
+
+@article{kirsch2008,
+  author    = {Adam Kirsch and Michael Mitzenmacher},
+  title     = {Less Hashing, Same Performance: Building a Better {B}loom Filter},
+  journal   = {Random Structures \& Algorithms},
+  volume    = {33},
+  number    = {2},
+  pages     = {187--218},
+  year      = {2008},
+  doi       = {10.1002/rsa.20208}
+}
+
+@article{putze2009,
+  author    = {Felix Putze and Peter Sanders and Johannes Singler},
+  title     = {Cache-, Hash-, and Space-Efficient {B}loom Filters},
+  journal   = {ACM Journal of Experimental Algorithmics},
+  volume    = {14},
+  year      = {2009},
+  doi       = {10.1145/1498698.1594230}
+}
+
+% ---------------------------------------------------------------------------
+% Cuckoo heširanje, Cuckoo i Quotient filter
+% ---------------------------------------------------------------------------
+
+@article{pagh2004,
+  author    = {Rasmus Pagh and Flemming Friche Rodler},
+  title     = {Cuckoo Hashing},
+  journal   = {Journal of Algorithms},
+  volume    = {51},
+  number    = {2},
+  pages     = {122--144},
+  year      = {2004},
+  doi       = {10.1016/j.jalgor.2003.12.002}
+}
+
+@inproceedings{fan2014,
+  author    = {Bin Fan and David G. Andersen and Michael Kaminsky and Michael D. Mitzenmacher},
+  title     = {Cuckoo Filter: Practically Better Than {B}loom},
+  booktitle = {Proceedings of the 10th ACM International Conference on Emerging Networking Experiments and Technologies (CoNEXT '14)},
+  pages     = {75--88},
+  year      = {2014},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  doi       = {10.1145/2674005.2674994}
+}
+
+@article{bender2012,
+  author    = {Michael A. Bender and Martin Farach-Colton and Rob Johnson and Russell Kraner and Bradley C. Kuszmaul and Dzejla Medjedovic and Pablo Montes and Pradeep Shetty and Richard P. Spillane and Erez Zadok},
+  title     = {Don't Thrash: How to Cache Your Hash on Flash},
+  journal   = {Proceedings of the VLDB Endowment},
+  volume    = {5},
+  number    = {11},
+  pages     = {1627--1637},
+  year      = {2012},
+  doi       = {10.14778/2350229.2350275}
+}
+
+% ---------------------------------------------------------------------------
+% Statički filteri: Bloomier, Xor, Binary Fuse, Ribbon
+% ---------------------------------------------------------------------------
+
+@inproceedings{chazelle2004,
+  author    = {Bernard Chazelle and Joe Kilian and Ronitt Rubinfeld and Ayellet Tal},
+  title     = {The {B}loomier Filter: An Efficient Data Structure for Static Support Lookup Tables},
+  booktitle = {Proceedings of the 15th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA '04)},
+  pages     = {30--39},
+  year      = {2004},
+  publisher = {SIAM},
+  address   = {Philadelphia, PA, USA}
+}
+
+@inproceedings{botelho2007,
+  author    = {Fabiano C. Botelho and Rasmus Pagh and Nivio Ziviani},
+  title     = {Simple and Space-Efficient Minimal Perfect Hash Functions},
+  booktitle = {Algorithms and Data Structures (WADS 2007)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {4619},
+  pages     = {139--150},
+  year      = {2007},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  doi       = {10.1007/978-3-540-73951-7_13}
+}
+
+@article{molloy2005,
+  author    = {Michael Molloy},
+  title     = {Cores in Random Hypergraphs and {B}oolean Formulas},
+  journal   = {Random Structures \& Algorithms},
+  volume    = {27},
+  number    = {1},
+  pages     = {124--135},
+  year      = {2005},
+  doi       = {10.1002/rsa.20061}
+}
+
+@article{graf2020,
+  author    = {Thomas Mueller Graf and Daniel Lemire},
+  title     = {Xor Filters: Faster and Smaller Than {B}loom and Cuckoo Filters},
+  journal   = {ACM Journal of Experimental Algorithmics},
+  volume    = {25},
+  pages     = {1--16},
+  year      = {2020},
+  doi       = {10.1145/3376122}
+}
+
+@article{graf2022,
+  author    = {Thomas Mueller Graf and Daniel Lemire},
+  title     = {Binary Fuse Filters: Fast and Smaller Than Xor Filters},
+  journal   = {ACM Journal of Experimental Algorithmics},
+  volume    = {27},
+  pages     = {1--15},
+  year      = {2022},
+  doi       = {10.1145/3510449}
+}
+
+@misc{dillinger2021,
+  author        = {Peter C. Dillinger and Stefan Walzer},
+  title         = {Ribbon Filter: Practically Smaller Than {B}loom and Xor},
+  year          = {2021},
+  eprint        = {2103.02515},
+  archiveprefix = {arXiv},
+  howpublished  = {arXiv:2103.02515}
+}
+
+% ---------------------------------------------------------------------------
+% Eksperimentalna poređenja
+% ---------------------------------------------------------------------------
+
+@article{lang2019,
+  author    = {Harald Lang and Thomas Neumann and Alfons Kemper and Peter Boncz},
+  title     = {Performance-Optimal Filtering: {B}loom Overtakes Cuckoo at High Throughput},
+  journal   = {Proceedings of the VLDB Endowment},
+  volume    = {12},
+  number    = {5},
+  pages     = {502--515},
+  year      = {2019},
+  doi       = {10.14778/3303753.3303757}
+}
+
+@article{schmidt2021,
+  author    = {Tobias Schmidt and Maximilian Bandle and Jana Giceva},
+  title     = {A Four-Dimensional Analysis of Partitioned Approximate Filters},
+  journal   = {Proceedings of the VLDB Endowment},
+  volume    = {14},
+  number    = {11},
+  pages     = {2355--2368},
+  year      = {2021},
+  doi       = {10.14778/3476249.3476286}
+}
+
+% ---------------------------------------------------------------------------
+% Primjene
+% ---------------------------------------------------------------------------
+
+@article{oneil1996,
+  author    = {Patrick O'Neil and Edward Cheng and Dieter Gawlick and Elizabeth O'Neil},
+  title     = {The Log-Structured Merge-Tree ({LSM}-Tree)},
+  journal   = {Acta Informatica},
+  volume    = {33},
+  number    = {4},
+  pages     = {351--385},
+  year      = {1996},
+  doi       = {10.1007/s002360050048}
+}
+
+@inproceedings{dong2017,
+  author    = {Siying Dong and Mark Callaghan and Leonidas Galanis and Dhruba Borthakur and Tony Savor and Michael Stumm},
+  title     = {Optimizing Space Amplification in {RocksDB}},
+  booktitle = {Proceedings of the 8th Biennial Conference on Innovative Data Systems Research (CIDR '17)},
+  year      = {2017},
+  publisher = {CIDRDB.org},
+  address   = {Chaminade, CA, USA},
+  url       = {https://cidrdb.org/cidr2017/papers/p82-dong-cidr17.pdf}
+}
+
+@article{maggs2015,
+  author    = {Bruce M. Maggs and Ramesh K. Sitaraman},
+  title     = {Algorithmic Nuggets in Content Delivery},
+  journal   = {ACM SIGCOMM Computer Communication Review},
+  volume    = {45},
+  number    = {3},
+  pages     = {52--66},
+  year      = {2015},
+  doi       = {10.1145/2805789.2805800}
+}
+
+% ---------------------------------------------------------------------------
+% Heširanje
+% ---------------------------------------------------------------------------
+
+@article{lemire2019,
+  author    = {Daniel Lemire},
+  title     = {Fast Random Integer Generation in an Interval},
+  journal   = {ACM Transactions on Modeling and Computer Simulation},
+  volume    = {29},
+  number    = {1},
+  pages     = {1--12},
+  year      = {2019},
+  doi       = {10.1145/3230636}
+}
+
+@misc{appleby2011,
+  author       = {Austin Appleby},
+  title        = {{SMHasher} i {MurmurHash3}},
+  year         = {2011},
+  howpublished = {\url{https://github.com/aappleby/smhasher}}
+}
+
+% ---------------------------------------------------------------------------
+% Softver i podaci (godina = datum korištenog commita)
+% ---------------------------------------------------------------------------
+
+@misc{xorsingleheader,
+  author       = {{FastFilter}},
+  title        = {xor\_singleheader: Header-only Xor and Binary Fuse Filters in {C}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/FastFilter/xor_singleheader}},
+  note         = {Commit 5b6b321}
+}
+
+@misc{efficientcuckoo,
+  author       = {{efficient}},
+  title        = {cuckoofilter: Referentna implementacija Cuckoo filtera},
+  year         = {2021},
+  howpublished = {\url{https://github.com/efficient/cuckoofilter}},
+  note         = {Commit 917583d}
+}
+
+@misc{fastfiltercpp,
+  author       = {{FastFilter}},
+  title        = {fastfilter\_cpp: Fast Approximate Membership Filters in {C++}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/FastFilter/fastfilter_cpp}},
+  note         = {Commit 7c5bf18}
+}
+
+@misc{dwyl,
+  author       = {{dwyl}},
+  title        = {english-words: A Text File Containing 479k {E}nglish Words},
+  year         = {2026},
+  howpublished = {\url{https://github.com/dwyl/english-words}},
+  note         = {Pristupljeno 2026. Datoteka \texttt{words\_alpha.txt}, javno vlasništvo (Unlicense)}
+}

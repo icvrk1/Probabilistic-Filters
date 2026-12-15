@@ -1,0 +1,1214 @@
+%% main.tex: izvještaj grupnog projektnog rada:
+%% "Probabilistički filteri za provjeru pripadnosti skupu"
+%% Template: ACM acmart, format acmsmall (Overleaf "ACM Small Standard Format").
+%% Kompajliranje:  latexmk -pdf main.tex   (ili pdflatex, bibtex, pdflatex, pdflatex)
+
+\documentclass[acmsmall,nonacm]{acmart}
+
+%% ---------------------------------------------------------------------------
+%% Jezik i paketi
+%% ---------------------------------------------------------------------------
+\usepackage[bosnian]{babel}
+\usepackage{icomma}                 % decimalni zarez u matematičkom režimu: 0,82
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{listings}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+
+%% Link na javni repozitorij projekta.
+\newcommand{\repourl}{\url{https://github.com/icvrk1/Probabilistic-Filters}}
+
+%% Bosanski nazivi za elemente koje acmart i algorithmicx ne prevode sami.
+\AtBeginDocument{%
+  \renewcommand\keywordsname{Ključne riječi}%
+  \renewcommand\figurename{Slika}%
+  \renewcommand\tablename{Tabela}%
+  \captionsetup[figure]{name={Slika}}}
+\addto\captionsbosnian{\renewcommand\figurename{Slika}\renewcommand\tablename{Tabela}}
+\floatname{algorithm}{Algoritam}
+\renewcommand{\lstlistingname}{Listing}
+\algrenewcommand\algorithmicrequire{\textbf{Ulaz:}}
+\algrenewcommand\algorithmicensure{\textbf{Izlaz:}}
+\algrenewcommand\algorithmicfunction{\textbf{funkcija}}
+\algrenewcommand\algorithmicif{\textbf{ako}}
+\algrenewcommand\algorithmicthen{\textbf{onda}}
+\algrenewcommand\algorithmicelse{\textbf{inače}}
+\algrenewcommand\algorithmicfor{\textbf{za}}
+\algrenewcommand\algorithmicforall{\textbf{za svako}}
+\algrenewcommand\algorithmicdo{\textbf{radi}}
+\algrenewcommand\algorithmicwhile{\textbf{dok}}
+\algrenewcommand\algorithmicreturn{\textbf{vrati}}
+\providecommand\algorithmicto{}\renewcommand\algorithmicto{\textbf{do}}
+\algrenewcommand\algorithmicloop{\textbf{ponavljaj}}
+
+%% Izgled koda.
+\lstset{
+  language=C++, basicstyle=\ttfamily\footnotesize, columns=fullflexible,
+  keepspaces=true, commentstyle=\itshape\color{black!60}, keywordstyle=\bfseries,
+  frame=tb, framesep=3pt, xleftmargin=0pt, aboveskip=6pt, belowskip=6pt,
+  literate={š}{{\v{s}}}1 {č}{{\v{c}}}1 {ć}{{\'c}}1 {ž}{{\v{z}}}1 {đ}{{\dj}}1
+}
+
+%% Boje (iste kao u grafovima iz scripts/plot_results.py).
+\definecolor{cbloom}{HTML}{2A78D6}
+\definecolor{ccuckoo}{HTML}{EB6834}
+\definecolor{cxor}{HTML}{1BAF7A}
+
+%% Kratke oznake.
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lgi}{\log_2(1/\eps)}
+\DeclareMathOperator{\fp}{fp}
+
+%% ---------------------------------------------------------------------------
+%% Naslovna strana
+%% ---------------------------------------------------------------------------
+\title{Probabilistički filteri za provjeru pripadnosti skupu}
+\subtitle{Implementacija i eksperimentalno poređenje Bloom, Cuckoo i Xor filtera}
+
+\author{Ilma Cvrk}
+\affiliation{%
+  \institution{Elektrotehnički fakultet, Univerzitet u Sarajevu}
+  \city{Sarajevo}
+  \country{Bosna i Hercegovina}}
+\author{Tarik Fetahović}
+\affiliation{%
+  \institution{Elektrotehnički fakultet, Univerzitet u Sarajevu}
+  \city{Sarajevo}
+  \country{Bosna i Hercegovina}}
+\author{Imran Vlajčić}
+\affiliation{%
+  \institution{Elektrotehnički fakultet, Univerzitet u Sarajevu}
+  \city{Sarajevo}
+  \country{Bosna i Hercegovina}}
+
+\renewcommand{\shortauthors}{Cvrk, Fetahović i Vlajčić}
+\authorsaddresses{}
+
+\begin{abstract}
+Provjera da li element pripada skupu jedno je od najčešćih pitanja u računarskim
+sistemima: baze podataka pitaju postoji li ključ prije čitanja s diska, mreže
+isporuke sadržaja pitaju je li objekt već tražen, a preglednici provjeravaju je li
+URL na listi opasnih adresa. Kada skup ima milione ili milijarde elemenata, tačna
+struktura ne staje u radnu memoriju. Probabilistički filteri rješavaju taj problem
+tako što čuvaju kompaktan sažetak skupa od svega nekoliko bita po elementu: odgovor
+„ne“ je uvijek tačan, a odgovor „da“ je pogrešan sa malom, unaprijed izabranom
+vjerovatnoćom~$\eps$. U ovom radu implementirali smo tri reprezentativna filtera
+(klasični Bloom filter, Cuckoo filter i Xor filter) kao biblioteku u jeziku C++17,
+provjerili njihovu ispravnost sa 192 automatska testa i poređenjem sa referentnim
+implementacijama autora originalnih radova, te ih eksperimentalno uporedili po
+memoriji, stopi lažno pozitivnih odgovora i brzini izgradnje i upita, na sintetičkim
+ključevima (do $3\cdot10^7$) i na stvarnom skupu od 370\,105 engleskih riječi. Izmjerene
+stope grešaka se poklapaju sa teorijom unutar statističkog šuma. Xor filter je
+najbliži teorijskoj donjoj granici (faktor 1,23) i najbrži za upite dok filter staje
+u keš, ali je statičan i najskuplji za izgradnju; Cuckoo filter podržava brisanje i
+ima najstabilnije upite za velike skupove, ali mu cijena umetanja naglo raste iznad
+90\,\% popunjenosti; Bloom filter je najjednostavniji i najbrži za izgradnju, ali
+troši oko 44\,\% više memorije od minimuma i najsporiji je za upite. Na osnovu
+rezultata dajemo preporuku kada koji filter koristiti.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10003752.10003809.10010031</concept_id>
+       <concept_desc>Theory of computation~Data structures design and analysis</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10003752.10003809.10010170</concept_id>
+       <concept_desc>Theory of computation~Bloom filters and hashing</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10002951.10002952.10002971</concept_id>
+       <concept_desc>Information systems~Data structures</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Theory of computation~Data structures design and analysis}
+\ccsdesc[500]{Theory of computation~Bloom filters and hashing}
+\ccsdesc[300]{Information systems~Data structures}
+
+\keywords{probabilistički filteri, provjera pripadnosti skupu, Bloom filter,
+Cuckoo filter, Xor filter, lažno pozitivni odgovori, heširanje, eksperimentalna analiza}
+
+\begin{document}
+
+\maketitle
+
+%% ===========================================================================
+\section{Uvod}
+\label{sec:uvod}
+%% ===========================================================================
+
+Mnogi sistemi stalno postavljaju isto pitanje: \emph{da li je element $x$ u skupu $S$?}
+Pretraživač pita je li URL na listi zlonamjernih stranica, baza podataka pita
+postoji li ključ prije nego što pročita blok s diska, a servis za registraciju pita
+je li nova lozinka već procurila u nekom od poznatih napada. Pitanje je jednostavno,
+ali skupovi imaju milione ili milijarde elemenata, a odgovor treba stići odmah.
+
+\paragraph{Koji stvarni problem rješavamo?}
+Najjednostavnije rješenje je čuvati sve elemente u heš tabeli. Za milijardu URL-ova
+prosječne dužine oko 80 bajta to je reda veličine 80\,GB, što ne staje u radnu memoriju
+običnog servera, pa bi svaki upit išao na disk ili mrežu. \emph{Probabilistički filter}
+čuva samo kompaktan sažetak skupa: za stopu greške od 1\,\% Bloom filter treba oko
+9,6 bita po elementu, odnosno oko 1,2\,GB za istu milijardu URL-ova, što je približno
+67 puta manje. Filter pritom daje dva odgovora: „sigurno nije u skupu“, koji je uvijek
+tačan, i „možda jeste u skupu“, koji je pogrešan sa malom vjerovatnoćom~$\eps$. Samo u
+drugom slučaju sistem mora provjeriti pravi skup, pa filter odbacuje veliku većinu
+nepotrebnih skupih pristupa.
+
+\paragraph{Zašto je problem relevantan?}
+Filteri su dio infrastrukture koju svakodnevno koristimo. Baze zasnovane na
+LSM-stablima~\cite{oneil1996}, poput Bigtablea, Cassandre i
+RocksDB-a~\cite{dong2017}, uz svaku datoteku na disku
+drže filter i čitaju datoteku samo kada filter kaže „možda“. Mreže za isporuku
+sadržaja koriste Bloom filter da ne bi keširale objekte koji su traženi samo
+jednom~\cite{maggs2015}, a mrežne primjene filtera su detaljno pregledane
+u~\cite{broder2004}. Oblast je i dalje aktivna: Xor filter je objavljen
+2020.~\cite{graf2020}, a njegovi nasljednici Binary Fuse~\cite{graf2022} i
+Ribbon~\cite{dillinger2021} filter tek posljednjih godina ulaze u produkcijske sisteme.
+
+\paragraph{Šta nedostaje u trenutnim rješenjima?}
+Nijedan filter nije najbolji u svemu. Bloom filter troši oko 44\,\% više memorije od
+teorijskog minimuma i za svaki upit više puta pristupa memoriji; Cuckoo filter podržava
+brisanje, ali umetanje može propasti kada se tabela napuni; Xor filter je najmanji, ali
+je statičan i ne prima nove elemente nakon izgradnje. Teorijske formule za memoriju ne
+govore mnogo o stvarnoj brzini, koju određuju broj pristupa memoriji, keš procesora i
+veličina skupa. Konačno, ne postoji jednostavno i provjereno pravilo kada koji filter
+koristiti, pa se u praksi često bira Bloom filter samo zato što je najpoznatiji.
+
+\paragraph{Doprinos rada}
+U ovom radu:
+\begin{itemize}
+  \item implementiramo Bloom, Cuckoo i Xor filter kao biblioteku u jeziku C++17
+        sa zajedničkim interfejsom (odjeljak~\ref{sec:implementacija});
+  \item provjeravamo ispravnost automatskim testovima i poređenjem sa referentnim
+        implementacijama autora originalnih radova~\cite{xorsingleheader,efficientcuckoo,fastfiltercpp};
+  \item eksperimentalno poredimo filtere po memoriji, tačnosti i brzini na sintetičkim
+        podacima i na stvarnom skupu riječi (odjeljci~\ref{sec:podaci} i~\ref{sec:rezultati});
+  \item iz rezultata izvodimo preporuku kada koji filter koristiti (odjeljak~\ref{sec:diskusija}).
+\end{itemize}
+Odjeljak~\ref{sec:literatura} daje pregled literature, a odjeljak~\ref{sec:teorija}
+teorijsku obradu sve tri strukture.
+
+%% ===========================================================================
+\section{Pregled literature}
+\label{sec:literatura}
+%% ===========================================================================
+
+\subsection{Problem približne pripadnosti i donja granica}
+Bloom je 1970.~\cite{bloom1970} prvi predložio da se, u zamjenu za malu dozvoljenu
+grešku, za provjeru pripadnosti koristi mnogo manje memorije od tačnog rječnika.
+Carter i saradnici~\cite{carter1978} su pokazali da svaka struktura koja za skup od $n$
+elemenata iz velikog univerzuma odgovara sa stopom lažno pozitivnih odgovora $\eps$
+mora u najgorem slučaju koristiti barem $n\lgi$ bita. Ova granica je mjera kvaliteta
+svih kasnijih filtera: Bloom filter je za faktor $1/\ln 2\approx1{,}44$ iznad nje.
+
+\subsection{Bloom filter i njegove varijante}
+Standardna analiza Bloom filtera~\cite{broder2004} daje stopu greške
+$(1-e^{-kn/m})^k$, a isti pregled opisuje i brojne mrežne primjene i varijante. Kirsch i Mitzenmacher~\cite{kirsch2008} su dokazali da se $k$
+nezavisnih heš funkcija može zamijeniti sa samo dvije, oblika $h_1+i\,h_2$, bez
+asimptotskog gubitka tačnosti, što je danas standardna tehnika. Brisanje se
+tradicionalno rješava \emph{counting} varijantom, u kojoj se svaki bit zamjenjuje malim
+brojačem, ali uz višestruko veće zauzeće memorije~\cite{broder2004}. Putze, Sanders i Singler~\cite{putze2009} su predložili
+\emph{blokirani} Bloom filter, kod kojeg su svih $k$ bita jednog ključa u istoj liniji
+keša, pa upit ima jedan promašaj keša umjesto $k$, uz nešto veću grešku.
+
+\subsection{Filteri zasnovani na otiscima: Cuckoo i Quotient filteri}
+Drugi pravac umjesto pojedinačnih bita čuva kratke \emph{otiske} (engl.
+\emph{fingerprints}) elemenata u kompaktnoj heš tabeli. Cuckoo heširanje~\cite{pagh2004}
+svakom elementu dodjeljuje dvije moguće pozicije i pri sudaru premješta postojeći
+element na njegovu drugu poziciju. Fan i
+saradnici~\cite{fan2014} su na toj osnovi napravili \emph{Cuckoo filter}: druga kanta se
+računa iz prve i samog otiska, pa se otisci mogu premještati i brisati bez poznavanja
+originalnog ključa. Autori pokazuju da uz četiri slota po kanti tabela dostiže 95\,\%
+popunjenosti i da, uz dodatnu kompresiju kanti (\emph{semi-sorting}), Cuckoo filter
+troši manje memorije od Bloom filtera kada je ciljana greška manja od oko 3\,\%.
+Srodni \emph{Quotient filter}~\cite{bender2012} čuva otiske u linearno ispitivanoj
+tabeli i, za razliku od Cuckoo filtera, podržava spajanje i promjenu veličine.
+
+\subsection{Statički filteri: Bloomier, Xor, Binary Fuse i Ribbon}
+Kada je skup unaprijed poznat i ne mijenja se, moguće je prići bliže donjoj granici.
+\emph{Bloomier filter}~\cite{chazelle2004} je uveo ideju da se vrijednost elementa
+dobije kao XOR nekoliko ćelija niza, pri čemu se ćelije popunjavaju rješavanjem
+sistema jednačina. Botelho, Pagh i Ziviani~\cite{botelho2007} su koristili
+\emph{ljuštenje} (engl. \emph{peeling}) slučajnog 3-uniformnog hipergrafa za izgradnju
+minimalnih savršenih heš funkcija u linearnom vremenu, a Molloy~\cite{molloy2005} je
+odredio prag od približno $1{,}222$ čvorova po ivici iznad kojeg se takav hipergraf
+može u potpunosti oljuštiti. Graf i Lemire~\cite{graf2020} su ove ideje spojili u
+\emph{Xor filter}, koji troši $1{,}23\lgi$ bita po elementu i odgovara sa samo tri
+pristupa memoriji. Isti autori su kasnije predložili \emph{Binary Fuse}
+filter~\cite{graf2022}, koji smanjuje dodatak iznad donje granice na oko 13\,\% i ubrzava izgradnju zbog boljeg korištenja keša, a Dillinger i
+Walzer~\cite{dillinger2021} \emph{Ribbon} filter, zasnovan na rješavanju trakastog
+linearnog sistema, koji se danas koristi u RocksDB-u.
+
+\subsection{Eksperimentalna poređenja}
+Lang i saradnici~\cite{lang2019} su detaljno uporedili optimizovane (blokirane i
+vektorizovane) Bloom i Cuckoo filtere i pokazali da pobjednik zavisi od opterećenja:
+kada je upita mnogo, a cijena promašaja niska, Bloom je i do $3\times$ brži, a kada je
+svaki pogrešan pristup skup, Cuckoo je i do $5\times$ bolji. Graf i Lemire~\cite{graf2020}
+su Xor filter mjerili uz Bloom i Cuckoo i pokazali da može biti i brži i manji od oba.
+Schmidt, Bandle i Giceva~\cite{schmidt2021} analiziraju filtere u četiri dimenzije
+(greška, memorija, izgradnja i upit) i zaključuju da je blokirani Bloom najbrži, Xor
+najmanji, a Cuckoo izbor kada je potrebno brisanje.
+
+\subsection{Pozicija ovog rada}
+Prethodni radovi porede visoko optimizovane implementacije, često na jednoj vrsti
+podataka. Naš cilj je da u istom okruženju, sa istim heš funkcijama i istim
+eksperimentima, uporedimo tri osnovna predstavnika (jedan bitovni, jedan dinamički
+zasnovan na otiscima i jedan statički), provjerimo koliko se teorijske formule
+poklapaju sa mjerenjima i izvedemo jednostavnu preporuku. Za razliku od
+radova~\cite{lang2019,schmidt2021}, implementiramo klasični (neblokirani) Bloom filter,
+jer je to varijanta koja se najčešće koristi i predaje, pa rezultate za Bloom treba
+čitati kao rezultate za tu osnovnu verziju.
+
+%% ===========================================================================
+\section{Teorijska osnova}
+\label{sec:teorija}
+%% ===========================================================================
+
+\subsection{Definicija problema}
+Neka je $U$ univerzum ključeva (u našem slučaju 64-bitni brojevi ili stringovi) i
+$S\subseteq U$ skup od $n$ ključeva. \emph{Filter} za $S$ je struktura koja podržava
+upit $\textsc{Contains}(x)$ sa sljedećim garancijama:
+\begin{itemize}
+  \item ako je $x\in S$, odgovor je uvijek \textsc{da} (\emph{nema lažno negativnih});
+  \item ako je $x\notin S$, odgovor je \textsc{da} sa vjerovatnoćom najviše $\eps$
+        (\emph{stopa lažno pozitivnih}, engl. \emph{false positive rate}, FPR).
+\end{itemize}
+Memoriju izražavamo u \emph{bitima po ključu} (b/k), a donja granica je
+$\lgi$ b/k~\cite{carter1978}; npr. za $\eps=1\,\%$ to je $6{,}64$ b/k.
+Vjerovatnoća je ovdje po izboru heš funkcija, a ne po izboru upita: za fiksan filter
+svaki ključ van skupa ili uvijek ili nikad daje lažno pozitivan odgovor.
+
+\subsection{Bloom filter}
+Bloom filter~\cite{bloom1970} je niz od $m$ bita, na početku svih postavljenih na 0, i
+$k$ heš funkcija $h_1,\dots,h_k\colon U\to\{0,\dots,m-1\}$. Umetanje ključa $x$
+postavlja bite $h_1(x),\dots,h_k(x)$ na 1, a upit vraća \textsc{da} ako su svi ti biti
+jednaki 1 (slika~\ref{fig:bloom-diagram}). Jedan bit 0 je dokaz da $x$ nije umetnut, pa
+lažno negativnih odgovora nema. Brisanje nije moguće: bit koji bismo vratili na 0 može
+pripadati i drugom ključu.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  cell/.style={draw, minimum width=0.62cm, minimum height=0.62cm, inner sep=0pt, font=\footnotesize\ttfamily},
+  key/.style={circle, draw, minimum size=0.62cm, inner sep=0pt, font=\small\bfseries},
+  >={Stealth[length=2mm]}]
+  \foreach \b [count=\i from 0] in {0,1,0,1,1,0,0,1,0,1,0,0,0,0,1,0} {
+    \ifnum\b=1
+      \node[cell, fill=cbloom!35] (c\i) at (\i*0.62, 0) {1};
+    \else
+      \node[cell] (c\i) at (\i*0.62, 0) {0};
+    \fi
+    \node[font=\tiny, text=black!55] at (\i*0.62, -0.52) {\i};
+  }
+  % umetanja (gore)
+  \node[key, fill=black!80, text=white] (x) at (1.6, 1.55) {x};
+  \node[key, fill=black!80, text=white] (y) at (6.6, 1.55) {y};
+  \foreach \t in {1,4,9} \draw[->, thick] (x) -- (c\t.north);
+  \foreach \t in {3,7,14} \draw[->, thick] (y) -- (c\t.north);
+  \node[font=\footnotesize, anchor=west] at (7.4, 1.55) {umetanje: $k=3$ bita na 1};
+  % upiti (dolje)
+  \node[key, draw=cbloom, very thick] (w) at (4.0, -1.75) {w};
+  \node[key, draw=ccuckoo, very thick] (z) at (8.0, -1.75) {z};
+  \foreach \t in {4,9,12} \draw[->, cbloom, thick] (w) -- (c\t.south);
+  \foreach \t in {3,9,14} \draw[->, ccuckoo, thick] (z) -- (c\t.south);
+  \node[font=\footnotesize, text=cbloom, anchor=east] at (3.5, -1.75) {bit 12 je 0 $\Rightarrow$ sigurno nije};
+  \node[font=\footnotesize, text=ccuckoo, anchor=west, align=left] at (8.5, -1.75) {svi biti 1 $\Rightarrow$ „možda“\\(lažno pozitivno)};
+\end{tikzpicture}
+\caption{Bloom filter sa $m=16$ bita i $k=3$ heš funkcije. Ključevi $x$ i $y$ su
+umetnuti. Upit za $w$ nailazi na bit 0 i tačno odgovara „ne“; upit za $z$ nailazi samo
+na bite koje su postavili drugi ključevi, pa filter pogrešno odgovara „možda“.}
+\label{fig:bloom-diagram}
+\end{figure}
+
+\paragraph{Stopa lažno pozitivnih}
+Uz pretpostavku da su heš funkcije uniformne i nezavisne, nakon $n$ umetanja jedan
+bit je i dalje 0 sa vjerovatnoćom
+\[
+  p=\Bigl(1-\frac1m\Bigr)^{kn}\approx e^{-kn/m}.
+\]
+Ključ van skupa daje lažno pozitivan odgovor ako su svih $k$ njegovih bita jednaki 1,
+pa je~\cite{broder2004}
+\begin{equation}
+  \eps \approx \bigl(1-e^{-kn/m}\bigr)^{k}.
+  \label{eq:bloom-fpr}
+\end{equation}
+Za fiksan omjer $m/n$ izraz je minimalan za $k^{*}=(m/n)\ln2$; tada je $p=1/2$, tj.
+optimalno popunjen filter ima pola bita postavljeno, i
+\begin{equation}
+  \eps = 2^{-k^*} = \bigl(2^{-\ln2}\bigr)^{m/n}\approx 0{,}6185^{\,m/n},
+  \qquad
+  \frac mn = \frac{\lgi}{\ln 2}\approx 1{,}44\,\lgi .
+  \label{eq:bloom-opt}
+\end{equation}
+Bloom filter je dakle za faktor $1{,}44$ iznad donje granice; za $\eps=1\,\%$ treba
+$9{,}6$ b/k i $k=7$.
+
+\paragraph{Cijena upita}
+Upit za ključ iz skupa uvijek čita svih $k$ bita, tj. ima $k$ nasumičnih pristupa
+memoriji. Upit za ključ van skupa staje na prvom bitu 0; kod optimalno popunjenog
+filtra svaki bit je 0 sa vjerovatnoćom $1/2$, pa je očekivani broj čitanja samo oko 2.
+Kako ćemo vidjeti u odjeljku~\ref{sec:rezultati}, rani izlazak u praksi ima i cijenu:
+procesor ne može predvidjeti na kojem će bitu petlja stati.
+
+\paragraph{Dvostruko heširanje}
+Umjesto $k$ nezavisnih funkcija koristimo $g_i(x)=h_1(x)+i\,h_2(x)$, $i=0,\dots,k-1$,
+što prema~\cite{kirsch2008} ne mijenja asimptotsku stopu greške, a zahtijeva samo
+jedan 64-bitni heš po ključu.
+
+\subsection{Cuckoo filter}
+Cuckoo filter~\cite{fan2014} je tabela od $m$ \emph{kanti}, svaka sa $b$ slotova
+(standardno $b=4$); u slot se upisuje $f$-bitni otisak ključa $\fp(x)\neq0$, a
+vrijednost 0 označava prazan slot. Svaki ključ ima dvije moguće kante:
+\begin{equation}
+  i_1 = h(x), \qquad i_2 = \mathrm{alt}(i_1,\fp(x)).
+\end{equation}
+Ključno je da je $\mathrm{alt}$ \emph{involucija}, tj.
+$\mathrm{alt}(\mathrm{alt}(i,\fp),\fp)=i$: iz bilo koje od dvije kante i samog otiska
+može se izračunati druga, bez poznavanja originalnog ključa (\emph{partial-key cuckoo
+hashing}). Original koristi $\mathrm{alt}(i,\fp)=i\oplus h(\fp)$, što zahtijeva da $m$
+bude stepen dvojke.
+
+\paragraph{Operacije}
+Upit izračuna obje kante i provjeri da li se otisak nalazi u nekoj od njih, tj.
+uvijek ima tačno dva pristupa memoriji. Umetanje upisuje otisak u slobodan slot jedne
+od dvije kante. Ako su obje pune, otisak zauzme nasumičan slot, a izbačeni otisak se
+seli u \emph{svoju} drugu kantu, eventualno izbacujući sljedeći. Odatle i naziv,
+po kukavici koja izbacuje tuđa jaja iz gnijezda (slika~\ref{fig:cuckoo-diagram}).
+Postupak se ponavlja do zadanog broja izbacivanja (u našoj implementaciji 500).
+Brisanje uklanja jednu kopiju otiska iz jedne od dvije kante; smije se pozvati samo za
+ključ koji je zaista umetnut, inače se može obrisati tuđi otisak i izazvati lažno
+negativan odgovor.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  slot/.style={draw, minimum width=0.85cm, minimum height=0.5cm, inner sep=0pt, font=\scriptsize\ttfamily},
+  >={Stealth[length=2mm]}]
+  \foreach \r/\a/\b/\c/\d in {0/3C/91/{}/{}, 1/D2/7E/15/B4, 2/{}/{}/{}/{}, 3/4A/{}/{}/{}, 4/E0/62/0F/C8, 5/{}/{}/{}/{}} {
+    \node[font=\scriptsize, anchor=east] at (-0.55, -\r*0.5) {kanta \r};
+    \foreach \v [count=\s from 0] in {\a,\b,\c,\d} {
+      \node[slot] (s\r\s) at (\s*0.85, -\r*0.5) {\v};
+    }
+  }
+  \node[slot, fill=ccuckoo!30] at (s13) {A7};
+  \node[font=\small, anchor=west] (x) at (4.6, 0.25) {$x$: \ $\fp(x)=\texttt{A7}$};
+  \node[font=\small, anchor=west] at (4.6, -0.3) {$i_1=1$, \ $i_2=4$ (obje pune)};
+  \draw[->, thick, ccuckoo] (4.55, -0.15) to[out=200, in=0] (s13.east);
+  \draw[->, thick, black!70] (s13.south) to[out=-90, in=0] (s31.east);
+  \node[font=\scriptsize, anchor=west] at (3.05, -1.0) {\texttt{B4} izbačen};
+  \node[slot, fill=black!10] at (s31) {B4};
+  \node[font=\footnotesize, anchor=west, align=left] at (4.6, -1.4)
+    {\texttt{B4} prelazi u svoju drugu kantu\\$\mathrm{alt}(1,\texttt{B4})=3$, gdje ima mjesta};
+  \node[font=\footnotesize, anchor=west, align=left] at (4.6, -2.35)
+    {upit: provjeri kante $i_1$ i $i_2$\\(2 pristupa, $2b=8$ poređenja)};
+\end{tikzpicture}
+\caption{Cuckoo filter sa $m=6$ kanti po $b=4$ slota i 8-bitnim otiscima (heksadecimalno).
+Obje kante ključa $x$ su pune, pa otisak \texttt{A7} zauzima slot u kanti 1, a izbačeni
+otisak \texttt{B4} seli se u svoju alternativnu kantu 3.}
+\label{fig:cuckoo-diagram}
+\end{figure}
+
+\paragraph{Stopa lažno pozitivnih i memorija}
+Upit za ključ van skupa poredi njegov otisak sa najviše $2b$ zauzetih slotova. Svaki
+slot se slučajno poklapa sa vjerovatnoćom $1/(2^f-1)$, pa je uz popunjenost $\alpha$
+\begin{equation}
+  \eps = 1-\Bigl(1-\frac{1}{2^f-1}\Bigr)^{2b\alpha} \approx \frac{2b\alpha}{2^f}.
+  \label{eq:cuckoo-fpr}
+\end{equation}
+Zauzeće je $f/\alpha$ b/k, pa za zadano $\eps$ treba $f\ge\log_2(2b/\eps)$, tj. za $b=4$
+\begin{equation}
+  \frac{\text{bita}}{\text{ključ}} \approx \frac{\lgi + 3}{\alpha}.
+  \label{eq:cuckoo-space}
+\end{equation}
+Konstantni dodatak od 3 bita potiče od $2b=8$ poređenja po upitu, pa je Cuckoo filter
+lošiji od Bloom filtera za veliko $\eps$, a bolji za malo $\eps$. Iz
+$1{,}44L=(L+3)/0{,}95$ za $L=\lgi$ dobija se prelaz pri $L\approx8{,}2$, tj.
+$\eps\approx0{,}35\,\%$ i oko 11,7 b/k. Za $b=4$ umetanje praktično uvijek uspijeva do
+popunjenosti od oko 95\,\%~\cite{fan2014}, ali se očekivani broj
+izbacivanja naglo povećava kako se popunjenost približava pragu.
+
+\subsection{Xor filter}
+Xor filter~\cite{graf2020} je statičan: gradi se jednom iz poznatog skupa $S$. Sastoji
+se od niza $B$ od $c\approx1{,}23n$ ćelija po $f$ bita, podijeljenog u tri jednaka
+bloka. Tri heš funkcije $h_0,h_1,h_2$ biraju po jednu ćeliju u svakom bloku, a niz se
+popunjava tako da za svaki ključ iz skupa važi
+\begin{equation}
+  \fp(x) = B[h_0(x)] \oplus B[h_1(x)] \oplus B[h_2(x)]
+  \qquad \text{za svako } x\in S
+  \label{eq:xor}
+\end{equation}
+(slika~\ref{fig:xor-diagram}). Upit izračuna desnu stranu i uporedi je sa otiskom, tj.
+ima tačno tri pristupa memoriji i dva XOR-a. Za $x\notin S$ desna strana je praktično
+slučajna $f$-bitna vrijednost, pa je $\eps=2^{-f}$, a zauzeće $1{,}23f=1{,}23\lgi$ b/k,
+što je najbliže donjoj granici od sva tri filtera.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  cell/.style={draw, minimum width=0.7cm, minimum height=0.55cm, inner sep=0pt, font=\scriptsize\ttfamily},
+  >={Stealth[length=2mm]}]
+  \foreach \v [count=\i from 0] in {5A,0C,E1,73,9F,21,B8,46,D0,17,6E,A3} {
+    \pgfmathtruncatemacro{\blk}{\i/4}
+    \node[cell] (b\i) at (\i*0.7 + \blk*0.25, 0) {\v};
+    \node[font=\tiny, text=black!55] at (\i*0.7 + \blk*0.25, -0.45) {\i};
+  }
+  \node[cell, fill=cxor!30] at (b1) {0C};
+  \node[cell, fill=cxor!30] at (b6) {B8};
+  \node[cell, fill=cxor!30] at (b10) {6E};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] ($(b0.south west)+(0,-0.4)$) -- node[below=4pt, font=\scriptsize] {blok 0} ($(b3.south east)+(0,-0.4)$);
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] ($(b4.south west)+(0,-0.4)$) -- node[below=4pt, font=\scriptsize] {blok 1} ($(b7.south east)+(0,-0.4)$);
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] ($(b8.south west)+(0,-0.4)$) -- node[below=4pt, font=\scriptsize] {blok 2} ($(b11.south east)+(0,-0.4)$);
+  \node[circle, draw, fill=black!80, text=white, minimum size=0.6cm, inner sep=0pt, font=\small\bfseries] (x) at (4.0, 1.5) {x};
+  \draw[->, thick, cxor!80!black] (x) -- node[left, font=\scriptsize] {$h_0$} (b1.north);
+  \draw[->, thick, cxor!80!black] (x) -- node[left, font=\scriptsize] {$h_1$} (b6.north);
+  \draw[->, thick, cxor!80!black] (x) -- node[right, font=\scriptsize] {$h_2$} (b10.north);
+  \node[font=\small, anchor=west] at (9.0, 0.2) {$\texttt{0C}\oplus\texttt{B8}\oplus\texttt{6E}=\texttt{DA}$};
+  \node[font=\small, anchor=west] at (9.0, -0.4) {$=\fp(x)$ \ $\Rightarrow$ „možda“};
+\end{tikzpicture}
+\caption{Xor filter sa 12 ćelija po 8 bita u tri bloka. Ključ $x$ pokazuje na po jednu
+ćeliju u svakom bloku; filter odgovara „možda“ ako je XOR te tri ćelije jednak otisku
+ključa. Za ključ van skupa jednakost važi slučajno, sa vjerovatnoćom $2^{-f}$.}
+\label{fig:xor-diagram}
+\end{figure}
+
+\paragraph{Izgradnja ljuštenjem hipergrafa}
+Svaki ključ posmatramo kao hiperivicu koja spaja svoje tri ćelije, pa skup $S$ čini
+3-uniformni hipergraf sa $c$ čvorova i $n$ ivica. Ako postoji ćelija koju koristi
+tačno jedan ključ, taj ključ možemo „skinuti“ i zapamtiti par (ključ, ćelija) na
+steku; time ostale ćelije gube po jedan ključ i mogu i same postati takve
+(\emph{ljuštenje}). Ako se na ovaj način skinu svi ključevi, otiske dodjeljujemo
+obrnutim redom: ćelija ključa koji je skinut posljednji ne koristi nijedan kasnije
+obrađen ključ, pa je možemo slobodno postaviti tako da~\eqref{eq:xor} važi, a da ne
+pokvarimo već ispunjene jednakosti. Ljuštenje uspijeva ako i samo ako hipergraf nema
+neprazno 2-jezgro. Za slučajne 3-uniformne hipergrafe postoji oštar prag: za
+$c/n>1{,}222$ jezgro je s velikom vjerovatnoćom prazno, a ispod praga
+gotovo sigurno nije~\cite{molloy2005,botelho2007}. Zato se uzima $c=1{,}23n+32$, a ako
+ljuštenje ipak ne uspije, izgradnja se ponovi s drugim seed-om. Očekivano vrijeme
+izgradnje je $O(n)$.
+
+\subsection{Sažetak}
+Tabela~\ref{tab:teorija} sažima teorijska svojstva sve tri strukture. Vidi se osnovni
+kompromis: što je filter bliži donjoj granici, to je manje fleksibilan.
+
+\begin{table}[t]
+\caption{Teorijska svojstva filtera ($L=\lgi$; za Cuckoo $b=4$, $\alpha=0{,}95$).
+Kolona „za $\eps=1\,\%$“ daje b/k za najmanju konfiguraciju koja postiže $\eps\le1\,\%$.}
+\label{tab:teorija}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & Memorija [b/k] & Za $\eps=1\,\%$ & Pristupa po upitu & Umetanje & Brisanje \\
+\midrule
+Donja granica & $L$ & 6,64 & / & / & / \\
+Bloom & $1{,}44\,L$ & 9,6 & $k$ (pozitivni) & da & ne \\
+Cuckoo & $(L+3)/0{,}95$ & 10,5 & 2 & da, do $\approx95\,\%$ & da \\
+Xor & $1{,}23\,L$ & 8,6 & 3 & ne (statičan) & ne \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ===========================================================================
+\section{Implementacija}
+\label{sec:implementacija}
+%% ===========================================================================
+
+\subsection{Alati, biblioteke i repozitorij}
+Sve tri strukture smo implementirali kao biblioteku bez zavisnosti u jeziku C++17
+(\emph{header-only}, oko 880 linija koda u direktoriju \texttt{include/filters/}).
+Korišteni alati su:
+\begin{itemize}
+  \item \textbf{GCC 13} pod Ubuntu Linuxom (WSL2) i \textbf{CMake}; za mjerenja se koristi
+        konfiguracija \texttt{Release} sa \texttt{-O3 -march=native};
+  \item \textbf{AddressSanitizer} i \textbf{UndefinedBehaviorSanitizer} za provjeru
+        memorijskih grešaka i nedefinisanog ponašanja;
+  \item \textbf{Python 3} sa bibliotekama \texttt{pandas} i \texttt{matplotlib} za
+        obradu rezultata i crtanje grafova (\texttt{scripts/plot\_results.py});
+  \item referentne implementacije autora~\cite{xorsingleheader,efficientcuckoo,fastfiltercpp}
+        (licenca Apache-2.0), korištene isključivo za poređenje
+        (\texttt{src/compare\_reference.cpp}); za heširanje referentni Cuckoo filter
+        zahtijeva OpenSSL;
+  \item \textbf{HTML/CSS/JavaScript} za interaktivnu vizualizaciju (odjeljak~\ref{sec:vizualizacija}).
+\end{itemize}
+Izvorni kod, podaci, rezultati i skripte nalaze se u javnom repozitoriju:
+\repourl. Tabela~\ref{tab:struktura} daje pregled projekta.
+
+\begin{table}[t]
+\caption{Struktura projekta.}
+\label{tab:struktura}
+\small
+\begin{tabular}{ll}
+\toprule
+Putanja & Sadržaj \\
+\midrule
+\texttt{include/filters/hash.hpp} & heš funkcije, \emph{fast range} redukcija, SplitMix64 \\
+\texttt{include/filters/packed\_array.hpp} & niz $f$-bitnih vrijednosti spakovanih bit do bita \\
+\texttt{include/filters/bloom\_filter.hpp} & Bloom filter (dvostruko heširanje) \\
+\texttt{include/filters/cuckoo\_filter.hpp} & Cuckoo filter ($b=4$, brisanje, rezervni slot) \\
+\texttt{include/filters/xor\_filter.hpp} & Xor filter (ljuštenje 3-hipergrafa) \\
+\texttt{tests/test\_filters.cpp} & testovi ispravnosti (192 provjere) \\
+\texttt{src/benchmark.cpp} & pet eksperimenata $\rightarrow$ \texttt{results/*.csv} \\
+\texttt{src/demo\_words.cpp} & primjena na rječniku od 370\,105 riječi \\
+\texttt{src/compare\_reference.cpp} & poređenje sa referentnim implementacijama \\
+\texttt{scripts/}, \texttt{visualizer/} & grafovi i interaktivna vizualizacija \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zajednički dio: heširanje i pakovanje otisaka}
+Svi filteri rade nad 64-bitnim ključevima. Proizvoljni podaci (npr. riječi) se prvo
+svedu na 64-bitni ključ funkcijom FNV-1a, a zatim svaki filter ključ miješa sa svojim
+seed-om finalizatorom \texttt{fmix64} iz MurmurHash3~\cite{appleby2011}. Ta funkcija je
+bijekcija sa dobrim \emph{avalanche} svojstvom (promjena jednog ulaznog bita mijenja u
+prosjeku polovinu izlaznih), pa iz jednog 64-bitnog heša dobijamo više praktično
+nezavisnih vrijednosti: donju i gornju polovinu ili rotacije.
+
+Heš se u opseg $[0,n)$ preslikava \emph{fast range} redukcijom~\cite{lemire2019},
+$\lfloor h\cdot n/2^{32}\rfloor$, koja zamjenjuje skupo dijeljenje jednim množenjem i
+pomakom; za Bloom filtere sa više od $2^{32}$ bita koristi se 64-bitna varijanta sa
+128-bitnim međurezultatom. Pseudoslučajni brojevi (seed-ovi, izbor slota pri izbacivanju)
+dolaze iz generatora SplitMix64.
+
+Otisci Cuckoo i Xor filtera čuvaju se u nizu \texttt{PackedArray<f>}, u kojem svaki
+element zauzima tačno $f$ bita. Za $f\in\{8,16,32\}$ element se čita direktno, a za
+ostale širine čita se 64-bitna riječ sa neporavnate adrese (\texttt{memcpy}) i izdvajaju
+potrebni biti. Tako je izmjereno zauzeće memorije tačno ono iz teorije, bez
+zaokruživanja na cijele bajtove.
+
+\subsection{Bloom filter}
+Niz bita je spakovan u 64-bitne riječi. Broj heš funkcija se bira kao
+$k=\mathrm{round}((m/n)\ln2)$. Pozicije se računaju dvostrukim heširanjem iz jednog
+64-bitnog heša $h$: početak je $h$, a korak $h$ rotiran za 32 bita, uz postavljen
+najniži bit, kako korak nikad ne bi bio 0 i svih $k$ pozicija se ne bi poklopilo
+(algoritam~\ref{alg:bloom}).
+
+\begin{algorithm}[t]
+\caption{Bloom filter sa dvostrukim heširanjem}
+\label{alg:bloom}
+\small
+\begin{algorithmic}[1]
+\Function{Insert}{$x$}
+  \State $h \gets \textsc{Mix}(x, \mathit{seed})$; \ $\delta \gets \textsc{Rotl}(h,32) \mathbin{|} 1$
+  \For{$i \gets 1$ \algorithmicto\ $k$}
+    \State $B[\lfloor h\cdot m/2^{64}\rfloor] \gets 1$; \ $h \gets (h+\delta) \bmod 2^{64}$
+  \EndFor
+\EndFunction
+\Function{Contains}{$x$}
+  \State $h \gets \textsc{Mix}(x, \mathit{seed})$; \ $\delta \gets \textsc{Rotl}(h,32) \mathbin{|} 1$
+  \For{$i \gets 1$ \algorithmicto\ $k$}
+    \If{$B[\lfloor h\cdot m/2^{64}\rfloor] = 0$} \Return \textsc{ne} \Comment{dokaz da $x\notin S$}
+    \EndIf
+    \State $h \gets (h+\delta) \bmod 2^{64}$
+  \EndFor
+  \State \Return \textsc{možda}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Cuckoo filter}
+Koristimo $b=4$ slota po kanti i do 500 izbacivanja po umetanju. Primarna kanta se
+dobija iz donje, a otisak iz gornje polovine heša; otisak je uniformno raspoređen u
+$[1,2^f-1]$ jer je 0 oznaka praznog slota. Algoritam~\ref{alg:cuckoo} prikazuje
+umetanje i upit. Implementacija se od originala~\cite{fan2014} razlikuje u tri detalja.
+
+\paragraph{Alternativna kanta za proizvoljno $m$}
+Original koristi $i_2=i_1\oplus h(\fp)$, što je involucija samo ako je $m$ stepen dvojke.
+Tada se broj kanti mora zaokružiti naviše, pa stvarna popunjenost varira između
+približno 48\,\% i 96\,\%. Mi koristimo
+\[
+  \mathrm{alt}(i,\fp) = \bigl(g(\fp) - i\bigr) \bmod m,
+\]
+gdje je $g(\fp)$ heš otiska preslikan u $[0,m)$. Ovo je takođe involucija, jer je
+$g-(g-i)=i$, a radi za bilo koje $m$, pa filter uvijek dimenzionišemo na
+$\lceil n/(4\cdot0{,}95)\rceil$ kanti, tj. na 95\,\% popunjenosti.
+
+\paragraph{Rezervni slot}
+Ako umetanje ne uspije ni nakon 500 izbacivanja, posljednji izbačeni otisak se čuva u
+jednom rezervnom (\emph{victim}) slotu, koji upit takođe provjerava. Tako se nijedan već
+umetnut ključ ne gubi i garancija „nema lažno negativnih“ ostaje očuvana i kada je
+filter pun; sljedeće umetanje tada prijavljuje da je filter pun. Pri brisanju se
+rezervni otisak vraća u tabelu. Za male skupove (do nekoliko stotina ključeva)
+maksimalna popunjenost više varira, pa funkcija \texttt{build()} u rijetkim slučajevima
+ponovi izgradnju s drugim seed-om, kao kod Xor filtera.
+
+\paragraph{Pretraga kante bez grananja (SWAR)}
+Za $f\le16$ cijela kanta od $4f\le64$ bita stane u jednu mašinsku riječ, pa se sva četiri
+otiska porede odjednom (listing~\ref{lst:swar}): otisak se ponovi u sva četiri polja,
+uradi XOR sa kantom, a zatim se poznatim trikom „haszero“ provjeri postoji li
+nulto polje. Upit uvijek provjerava obje kante operatorom \texttt{|} umjesto \texttt{||},
+pa procesor nema nepredvidivo grananje.
+
+\begin{lstlisting}[caption={Provjera da li kanta sadrži otisak, za sva četiri slota odjednom.},label={lst:swar},float=t]
+// kLowBits = 0..01 0..01 0..01 0..01, kHighBits = 10..0 10..0 10..0 10..0
+static bool has_zero_field(uint64_t x) {         // ima li x nulto f-bitno polje?
+    return ((x - kLowBits) & ~x & kHighBits) != 0;
+}
+bool bucket_contains(uint32_t bucket, uint32_t fp) const {
+    return has_zero_field(load_bucket(bucket) ^ (fp * kLowBits));
+}
+\end{lstlisting}
+
+\begin{algorithm}[t]
+\caption{Cuckoo filter: umetanje i upit}
+\label{alg:cuckoo}
+\small
+\begin{algorithmic}[1]
+\Function{Insert}{$x$}
+  \If{rezervni slot zauzet} \Return \textsc{pun} \EndIf
+  \State $h\gets\textsc{Mix}(x,\mathit{seed})$; \ $i\gets\textsc{Reduce}(\mathrm{low}(h),m)$; \ $f\gets\textsc{Fingerprint}(\mathrm{high}(h))$
+  \If{kanta $i$ ili $\mathrm{alt}(i,f)$ ima prazan slot} upiši $f$ tamo; \Return \textsc{ok} \EndIf
+  \State $i\gets$ nasumično $i$ ili $\mathrm{alt}(i,f)$
+  \For{$r\gets1$ \algorithmicto\ \textit{MaxKicks}}
+    \State zamijeni $f$ sa otiskom u nasumičnom slotu kante $i$ \Comment{sada nosimo izbačeni}
+    \State $i\gets\mathrm{alt}(i,f)$
+    \If{kanta $i$ ima prazan slot} upiši $f$; \Return \textsc{ok} \EndIf
+  \EndFor
+  \State sačuvaj $(i,f)$ u rezervni slot; \Return \textsc{ok}
+\EndFunction
+\Function{Contains}{$x$}
+  \State izračunaj $i$, $f$ kao gore; \ $j\gets\mathrm{alt}(i,f)$
+  \State \Return $f\in\text{kanta}[i]$ \textbf{ili} $f\in\text{kanta}[j]$ \textbf{ili} $(f,\{i,j\})$ je rezervni otisak
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Xor filter}
+Niz od $c=\lfloor(1{,}23n+32)/3\rfloor\cdot3$ ćelija podijeljen je u tri bloka; tri
+pozicije se dobijaju iz tri rotacije istog 64-bitnog heša (za 0, 21 i 42 bita), svaka
+preslikana u svoj blok. Algoritam~\ref{alg:xor} prikazuje izgradnju.
+
+Ljuštenje koristi poznati trik iz~\cite{graf2020}: za svaku ćeliju čuvamo samo broj
+ključeva koji je koriste i XOR njihovih heševa. Kada u ćeliji ostane tačno jedan ključ,
+XOR je upravo njegov heš, pa znamo \emph{koji} je ključ bez čuvanja lista susjedstva.
+Oba polja su u istoj strukturi, tako da je jedan pristup ćeliji jedan promašaj keša.
+
+\paragraph{Duplikati}
+Isti ključ dva puta daje istu hiperivicu, pa ljuštenje nikad ne uspijeva, bez obzira na
+seed. Nakon dva neuspjela pokušaja zato jednom sortiramo i uklonimo duplikate
+($O(n\log n)$) i tabelu dimenzionišemo prema broju različitih ključeva. U uobičajenom
+slučaju, bez duplikata, ova cijena se ne plaća.
+
+\begin{algorithm}[t]
+\caption{Izgradnja Xor filtera ljuštenjem 3-uniformnog hipergrafa}
+\label{alg:xor}
+\small
+\begin{algorithmic}[1]
+\Require skup ključeva $S$, $|S|=n$; $c=1{,}23n+32$ ćelija u tri bloka
+\Ensure niz $B$ takav da $\fp(x)=B[h_0(x)]\oplus B[h_1(x)]\oplus B[h_2(x)]$ za svako $x\in S$
+\Loop
+  \State izaberi novi $\mathit{seed}$; \ $\mathit{cnt}[\cdot]\gets0$; \ $\mathit{acc}[\cdot]\gets0$
+  \ForAll{$x\in S$} \Comment{svaki ključ je hiperivica}
+    \State $h\gets\textsc{Mix}(x,\mathit{seed})$
+    \ForAll{$p\in\{h_0(h),h_1(h),h_2(h)\}$} $\mathit{cnt}[p]\mathrel{+}=1$; \ $\mathit{acc}[p]\mathrel{\oplus}=h$ \EndFor
+  \EndFor
+  \State $Q\gets\{p : \mathit{cnt}[p]=1\}$; \ $\mathit{stek}\gets\emptyset$
+  \While{$Q\neq\emptyset$} \Comment{ljuštenje}
+    \State uzmi $p$ iz $Q$; \textbf{ako} $\mathit{cnt}[p]\neq1$ \textbf{nastavi}
+    \State $h\gets\mathit{acc}[p]$; \ stavi $(h,p)$ na $\mathit{stek}$ \Comment{jedini ključ u ćeliji $p$}
+    \ForAll{$q\in\{h_0(h),h_1(h),h_2(h)\}$}
+      \State $\mathit{cnt}[q]\mathrel{-}=1$; \ $\mathit{acc}[q]\mathrel{\oplus}=h$; \ \textbf{ako} $\mathit{cnt}[q]=1$: dodaj $q$ u $Q$
+    \EndFor
+  \EndWhile
+  \If{$|\mathit{stek}|=n$} \textbf{izađi iz petlje} \EndIf \Comment{inače: 2-jezgro nije prazno}
+\EndLoop
+\State $B[\cdot]\gets0$
+\ForAll{$(h,p)$ sa $\mathit{stek}$, obrnutim redom}
+  \State $B[p]\gets\fp(h)\oplus B[h_0(h)]\oplus B[h_1(h)]\oplus B[h_2(h)]$ \Comment{$B[p]$ je još 0}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Provjera ispravnosti}
+\label{sec:ispravnost}
+Ispravnost smo provjerili na dva nezavisna načina.
+
+\paragraph{Automatski testovi}
+Program \texttt{tests} izvršava 192 provjere: (i) nema lažno negativnih za $n$ od 0 do
+200\,000 za sve filtere; (ii) izmjerena stopa lažno pozitivnih je unutar $4\sigma$ od
+teorijske za razne parametre; (iii) brisanje iz Cuckoo filtera: nakon brisanja
+polovine ključeva druga polovina je i dalje prisutna, a nakon brisanja svih filter je
+prazan; (iv) maksimalna popunjenost Cuckoo filtera je veća od 94\,\%; (v) izgradnja
+Cuckoo filtera za male skupove ($n=1,\dots,300$); (vi) Xor filter sa duplikatima u ulazu
+i njegov determinizam; (vii) zauzeće Xor filtera od $1{,}23f$ b/k; (viii) neispravni
+parametri (NaN, $\infty$, $\le0$) bacaju izuzetak. Svi testovi prolaze, i pod
+AddressSanitizer-om i UndefinedBehaviorSanitizer-om.
+
+\paragraph{Poređenje sa referentnim implementacijama}
+Iste ključeve i upite propustili smo kroz kod autora originalnih radova (odjeljak~\ref{sec:ref}).
+Memorija i stopa grešaka se poklapaju do statističkog šuma, što potvrđuje da
+implementacije rade ono što je opisano u radovima.
+
+\subsection{Interaktivna vizualizacija}
+\label{sec:vizualizacija}
+Uz biblioteku smo napravili vizualizaciju u pregledaču (\texttt{visualizer/index.html},
+bez instalacije i servera), koja korak po korak prikazuje umetanje, upit i brisanje u
+sva tri filtera, uz naziv odgovarajuće funkcije iz C++ koda. Modeli u JavaScriptu su
+prijevod C++ koda sa 64-bitnom aritmetikom (\texttt{BigInt}) i istim seed-ovima, pa za
+iste riječi daju isto stanje kao C++ klase. Dugme „Find a false positive“ traži riječ
+koja daje lažno pozitivan odgovor i objašnjava zašto. Četvrti pogled prikazuje
+rezultate mjerenja iz odjeljka~\ref{sec:rezultati}. Vizualizaciju smo koristili na
+prezentacijama i za otklanjanje grešaka.
+
+%% ===========================================================================
+\section{Skupovi podataka i metodologija}
+\label{sec:podaci}
+%% ===========================================================================
+
+\subsection{Sintetički ključevi}
+Za većinu eksperimenata koristimo pseudoslučajne 64-bitne ključeve iz generatora
+SplitMix64 sa fiksnim seed-om, pa su svi eksperimenti ponovljivi. Ključevi u skupu su
+\emph{neparni}, a upiti van skupa \emph{parni} brojevi: skupovi su disjunktni po
+konstrukciji, pa je svaki pozitivan odgovor za paran broj sigurno lažno pozitivan i
+stopa greške se mjeri tačno, bez provjere u pomoćnoj strukturi. Pošto filteri ključ
+svakako miješaju heš funkcijom, raspodjela ulaznih ključeva ne utiče na rezultate; to
+potvrđuje i eksperiment sa stvarnim riječima (odjeljak~\ref{sec:words}).
+
+Veličine skupa su $n\in\{10^4,10^5,10^6,10^7,3\cdot10^7\}$. Najveći skup je izabran
+tako da i najveći filteri (oko 74\,MB) budu višestruko veći od keša procesora, da bi se
+vidio uticaj promašaja keša.
+
+\subsection{Stvarni skup: rječnik engleskih riječi}
+\label{sec:words-data}
+Kao stvarni skup koristimo datoteku \texttt{words\_alpha.txt} iz repozitorija
+\texttt{english-words}~\cite{dwyl} (javno vlasništvo), sa 370\,105 različitih engleskih
+riječi, samo malim slovima. Riječi su dužine od 1 do 31 znaka, prosječno 9,44 (medijan 9),
+ukupno 3,49 miliona znakova. Riječi se deterministički promiješaju (Fisher-Yates,
+seed 2024) i podijele na pola: 185\,052 riječi čine skup $S$, a preostale 185\,053 su
+upiti van skupa. Scenario odgovara provjeri pravopisa ili provjeri „je li korisničko
+ime zauzeto“. Tačna struktura (\texttt{std::unordered\_set<std::string>}) za isti skup
+zauzima približno 11\,512\,KB, a sam tekst 1\,707\,KB.
+
+U planu rada sa prve vježbe naveli smo i skupove URL-ova i lozinki. Takve skupove nismo
+uključili u konačne eksperimente, jer bi zbog heširanja dali isto ponašanje kao rječnik,
+a javno dostupni skupovi procurjelih lozinki nose dodatna pravna i etička ograničenja;
+ostavljamo ih za proširenje rada (odjeljak~\ref{sec:zakljucak}).
+
+\subsection{Konfiguracije filtera}
+Filtere označavamo brojem bita: \textbf{Bloom$b$} ima $b$ bita po ključu i optimalno $k$,
+a \textbf{Cuckoo$f$} i \textbf{Xor$f$} imaju $f$-bitne otiske. Cuckoo filteri su
+dimenzionisani na 95\,\% popunjenosti, a Xor filteri na $1{,}23n+32$ ćelija.
+
+\subsection{Mjerenje}
+Mjerimo (i) memoriju u bitima po ključu, iz stvarne veličine niza; (ii) stopu lažno
+pozitivnih na $2\cdot10^7$ upita van skupa za $n=10^6$; (iii) vrijeme izgradnje po
+ključu; (iv) vrijeme upita za ključeve iz skupa (nasumičnim redoslijedom, da se ne bi
+mjerio sekvencijalni pristup) i za ključeve van skupa. Broj upita je
+$\min(\max(n,2\cdot10^6),10^7)$. Svako mjerenje brzine ponavlja se 5 puta (3 puta za
+$n\ge10^7$) i prijavljuje se medijan. Rezultat upita se akumulira i prosljeđuje
+praznoj \texttt{asm volatile} naredbi, da kompajler ne bi uklonio „beskorisnu“ petlju.
+
+Za statističku procjenu tačnosti: ako je stvarna stopa $\eps$, a broj upita $q$, broj
+lažno pozitivnih ima binomnu raspodjelu sa standardnom devijacijom
+$\sqrt{q\eps(1-\eps)}$. Za $q=2\cdot10^7$ i $\eps=10^{-5}$ očekujemo 200 lažno pozitivnih,
+uz relativnu grešku procjene od oko 7\,\%, što je dovoljno za poređenje sa teorijom.
+
+\paragraph{Okruženje}
+Mjerenja su izvršena na računaru sa procesorom Intel Xeon (2,1\,GHz), jednom niti, sa
+GCC~13 i opcijama \texttt{-O3 -march=native}. Svi neobrađeni rezultati su u
+direktoriju \texttt{results/} repozitorija, a grafovi se mogu ponovo nacrtati
+skriptom \texttt{scripts/plot\_results.py}.
+
+%% ===========================================================================
+\section{Rezultati}
+\label{sec:rezultati}
+%% ===========================================================================
+
+\subsection{Tačnost u zavisnosti od memorije}
+\label{sec:fpr}
+Slika~\ref{fig:fpr} prikazuje izmjerenu stopu lažno pozitivnih u zavisnosti od
+memorije za $n=10^6$, zajedno sa teorijskim krivama~\eqref{eq:bloom-fpr},
+\eqref{eq:cuckoo-fpr} i $\eps=2^{-f}$ te donjom granicom. Izmjerene vrijednosti leže na
+teorijskim krivama za sve tri strukture; tabela~\ref{tab:fpr} daje izabrane tačke.
+Najveće relativno odstupanje (oko 8\,\% za Bloom24 i 3\,\% za Xor16) odgovara
+očekivanom statističkom šumu pri malom broju lažno pozitivnih.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fpr_vs_bits.png}
+\caption{Stopa lažno pozitivnih u zavisnosti od memorije ($n=10^6$, $2\cdot10^7$ upita
+van skupa). Tačke su mjerenja, isprekidane linije teorija, a tačkasta linija donja
+granica $\eps=2^{-b}$.}
+\label{fig:fpr}
+\end{figure}
+
+\begin{table}[t]
+\caption{Izmjerena i teorijska stopa lažno pozitivnih ($n=10^6$, $2\cdot10^7$ upita van skupa).}
+\label{tab:fpr}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Filter & b/k & Izmjereno $\eps$ & Teorija $\eps$ & Donja granica za isti b/k \\
+\midrule
+Bloom8 ($k=6$)   & 8,00  & $2{,}16\cdot10^{-2}$ & $2{,}16\cdot10^{-2}$ & $3{,}9\cdot10^{-3}$ \\
+Bloom10 ($k=7$)  & 10,00 & $8{,}20\cdot10^{-3}$ & $8{,}19\cdot10^{-3}$ & $9{,}8\cdot10^{-4}$ \\
+Bloom16 ($k=11$) & 16,00 & $4{,}54\cdot10^{-4}$ & $4{,}59\cdot10^{-4}$ & $1{,}5\cdot10^{-5}$ \\
+Bloom20 ($k=14$) & 20,00 & $6{,}61\cdot10^{-5}$ & $6{,}71\cdot10^{-5}$ & $9{,}5\cdot10^{-7}$ \\
+\midrule
+Cuckoo8  & 8,42  & $2{,}93\cdot10^{-2}$ & $2{,}94\cdot10^{-2}$ & $2{,}9\cdot10^{-3}$ \\
+Cuckoo12 & 12,63 & $1{,}85\cdot10^{-3}$ & $1{,}85\cdot10^{-3}$ & $1{,}6\cdot10^{-4}$ \\
+Cuckoo16 & 16,84 & $1{,}18\cdot10^{-4}$ & $1{,}16\cdot10^{-4}$ & $8{,}5\cdot10^{-6}$ \\
+\midrule
+Xor8  & 9,84  & $3{,}90\cdot10^{-3}$ & $3{,}91\cdot10^{-3}$ & $1{,}1\cdot10^{-3}$ \\
+Xor12 & 14,76 & $2{,}43\cdot10^{-4}$ & $2{,}44\cdot10^{-4}$ & $3{,}6\cdot10^{-5}$ \\
+Xor16 & 19,68 & $1{,}58\cdot10^{-5}$ & $1{,}53\cdot10^{-5}$ & $1{,}2\cdot10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Iz grafa se vide tri zaključka. Prvo, \textbf{Xor} je najbliži donjoj granici: za oko
+10 b/k ima dvostruko manju grešku od Bloom filtera ($0{,}39\,\%$ prema $0{,}82\,\%$), a za
+oko 20 b/k četiri puta manju ($1{,}6\cdot10^{-5}$ prema $6{,}6\cdot10^{-5}$). Njegova kriva
+je paralelna donjoj granici, pomjerena za konstantan faktor $1{,}23$. Drugo,
+\textbf{Cuckoo} ima strmiju krivu od Bloom filtera, ali počinje iz lošije tačke zbog
+dodatka od 3 bita: ispod približno 11 do 12 b/k lošiji je od Bloom filtera, a iznad bolji,
+što se slaže sa teorijskim prelazom od 11,7 b/k. Treće, nagib krive \textbf{Bloom}
+filtera je za faktor $1{,}44$ blaži od donje granice, pa razlika raste sa traženom
+tačnošću: za $\eps\approx10^{-5}$ Bloom treba 24 b/k, a Xor oko 20.
+
+\subsection{Brzina izgradnje i upita}
+\label{sec:speed}
+Slika~\ref{fig:speed} prikazuje vrijeme izgradnje i upita u zavisnosti od $n$, a
+tabela~\ref{tab:speed} brojeve za $n=10^6$, kada svi filteri staju u keš posljednjeg
+nivoa, i za $n=3\cdot10^7$, kada ne staju.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/speed_vs_n.png}
+\caption{Vrijeme izgradnje po ključu (lijevo) i vrijeme upita za ključeve iz skupa
+(sredina) i van skupa (desno), u zavisnosti od broja ključeva $n$ (log skala po $x$).}
+\label{fig:speed}
+\end{figure}
+
+\begin{table}[t]
+\caption{Vrijeme izgradnje i upita u nanosekundama (medijan) za dvije veličine skupa.}
+\label{tab:speed}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{$n=10^6$} & \multicolumn{3}{c}{$n=3\cdot10^7$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Filter & b/k & izgradnja & upit $\in S$ & upit $\notin S$ & izgradnja & upit $\in S$ & upit $\notin S$ \\
+\midrule
+Bloom10  & 10,0 & \textbf{9,8} & 9,5 & 21,9 & \textbf{36,8} & 31,5 & 39,2 \\
+Bloom16  & 16,0 & 17,2 & 16,0 & 24,0 & 82,0 & 72,8 & 47,7 \\
+Cuckoo8  & 8,4  & 37,2 & 5,5 & 5,5 & 152,4 & \textbf{12,3} & \textbf{11,9} \\
+Cuckoo12 & 12,6 & 42,6 & 6,0 & 6,0 & 194,0 & 15,1 & 14,8 \\
+Cuckoo16 & 16,8 & 44,5 & 7,5 & 7,2 & 192,1 & 16,3 & 14,6 \\
+Xor8     & 9,8  & 83,0 & \textbf{4,2} & \textbf{4,4} & 243,6 & 18,3 & 17,5 \\
+Xor16    & 19,7 & 88,8 & 9,1 & 8,9 & 261,0 & 34,4 & 38,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Upiti}
+Dok filter staje u keš ($n\le10^6$), Xor i Cuckoo odgovaraju za 4 do 8\,ns, a Bloom za
+10 do 24\,ns. Bloom je najsporiji iako upit za ključ van skupa u prosjeku pročita samo
+oko dva bita: petlja staje na nepredvidivom mjestu, pa procesor često pogrešno
+predviđa grananje, a svaka takva greška košta više od samog čitanja iz keša. Zato je kod
+malih skupova upit za ključ van skupa (18 do 22\,ns) čak sporiji od upita za ključ iz
+skupa (7 do 10\,ns), kod kojeg petlja uvijek ima $k$ iteracija. Za velike skupove odnos se
+okreće: kada je svako čitanje promašaj keša, upit za ključ iz skupa plaća svih $k$
+promašaja (Bloom16: 72,8\,ns), a upit van skupa samo oko dva (47,7\,ns).
+
+Za $n=3\cdot10^7$ dominiraju promašaji keša i broj pristupa memoriji postaje
+odlučujući. Cuckoo, sa dva pristupa, postaje najbrži (12 do 16\,ns), Xor sa tri pristupa
+je nešto sporiji (Xor8 18\,ns), a Xor16, čiji niz zauzima oko 74\,MB, i Bloom filteri su
+najsporiji. Ovo je u skladu sa teorijskim brojem pristupa iz tabele~\ref{tab:teorija}.
+
+\paragraph{Izgradnja}
+Bloom se gradi najbrže (10\,ns po ključu za $n=10^6$), jer je izgradnja samo niz
+umetanja bez ikakvih uslova. Cuckoo je oko 4 puta sporiji zbog izbacivanja pri
+popunjenosti od 95\,\% (odjeljak~\ref{sec:cuckoo-load}). Xor je najsporiji (83\,ns za
+$n=10^6$, 244\,ns za $n=3\cdot10^7$), jer ljuštenje nasumično pristupa pomoćnom nizu
+koji je i veći od samog filtra; izgradnja se ipak radi samo jednom, a cijena se
+amortizuje kroz brze upite.
+
+\subsection{Kompromis između memorije, tačnosti i brzine}
+Slika~\ref{fig:tradeoff} spaja sve tri dimenzije za $n=10^6$. Najbolji filteri su
+dolje lijevo (malo memorije, mala greška) i sa malim krugom (brz upit). Xor8 dominira
+nad Bloom10: ima manje memorije, dvostruko manju grešku i pet puta brži upit van skupa.
+Slično, Cuckoo16 uz 5\,\% više memorije od Bloom16 ima skoro četiri puta manju grešku
+i tri puta brži upit. Bloom filter na ovom grafu nije optimalan ni u
+jednoj tački; njegove prednosti su jednostavnost, najbrža izgradnja i mogućnost
+dodavanja ključeva bez gornje granice na broj elemenata (uz rast greške).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/tradeoff.png}
+\caption{Kompromis između memorije (osa $x$), stope lažno pozitivnih (osa $y$) i
+vremena upita van skupa (veličina kruga i natpis), za $n=10^6$.}
+\label{fig:tradeoff}
+\end{figure}
+
+\subsection{Bloom filter: uticaj broja heš funkcija}
+Slika~\ref{fig:bloomk} prikazuje stopu greške i vrijeme upita za $k=1,\dots,16$ pri
+8, 12 i 16 b/k. Izmjereni minimumi su tačno na $k^*=\mathrm{round}((m/n)\ln2)$, tj. za
+$k=6$, 8 i 11, a sve tačke leže na teorijskoj krivoj~\eqref{eq:bloom-fpr}. Kriva je oko
+minimuma ravna, dok vrijeme upita raste približno linearno sa $k$, sa 3 do 5\,ns za $k=1$
+na 21 do 24\,ns za $k=16$. To otvara praktičan kompromis: npr. za 12 b/k izbor $k=5$
+umjesto $k=8$ povećava grešku sa $0{,}32\,\%$ na $0{,}46\,\%$, ali ubrzava upit za ključ
+iz skupa sa 12,5 na 7,8\,ns. Ovaj efekat koriste i optimizovane implementacije
+iz~\cite{lang2019}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/bloom_k.png}
+\caption{Bloom filter, $n=10^6$: stopa lažno pozitivnih (lijevo; isprekidano je
+teorija) i vrijeme upita za ključ iz skupa (desno), u zavisnosti od broja heš funkcija $k$.}
+\label{fig:bloomk}
+\end{figure}
+
+\subsection{Cuckoo filter: cijena umetanja i popunjenost}
+\label{sec:cuckoo-load}
+Slika~\ref{fig:cuckooload} prikazuje prosječno vrijeme i broj izbacivanja po umetanju
+u Cuckoo12 filter kapaciteta $2\cdot10^6$ slotova, u koracima od 1\,\% popunjenosti.
+Do oko 50\,\% izbacivanja praktično nema (manje od 0,03 po umetanju) i umetanje traje
+20 do 35\,ns. Iznad 80\,\% broj izbacivanja raste eksponencijalno: oko 1 pri 81\,\%, 4,3 pri
+90\,\%, 19,6 pri 95\,\% i 53,5 pri 97\,\%, a vrijeme umetanja raste sa oko 70\,ns na
+621\,ns pri 95\,\% i 1\,555\,ns pri 97\,\%. Filter je postao pun (umetanje nije uspjelo ni
+nakon 500 izbacivanja) pri popunjenosti od 96,26\,\%, što potvrđuje prag od oko 95\,\%
+iz~\cite{fan2014}. Zbog ovoga Cuckoo filter treba dimenzionisati sa rezervom: ako
+broj ključeva nije poznat unaprijed, umetanje može iznenada postati vrlo skupo ili
+propasti.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/cuckoo_load.png}
+\caption{Cuckoo12: vrijeme po umetanju (lijevo) i prosječan broj izbacivanja po umetanju
+(desno) u zavisnosti od popunjenosti tabele (log skala po $y$).}
+\label{fig:cuckooload}
+\end{figure}
+
+\subsection{Xor filter: prag izgradnje}
+Slika~\ref{fig:xorpeel} prikazuje udio uspješnih izgradnji iz prvog pokušaja u
+zavisnosti od omjera $c/n$ (100 pokušaja po tački za $n=10^4$ i $10^5$, 40 za
+$n=10^6$). Uočava se fazni prelaz predviđen teorijom~\cite{molloy2005}: ispod
+$c/n=1{,}21$ izgradnja nikad ne uspijeva, a iznad $1{,}23$ uspijeva gotovo uvijek. Sa
+rastom $n$ prelaz postaje sve oštriji: za $c/n=1{,}22$ uspješnost pada sa 42\,\%
+($n=10^4$) na 12\,\% ($n=10^5$) i 0\,\% ($n=10^6$), a za $c/n=1{,}23$ raste sa 87\,\% na
+100\,\%. Ovo potvrđuje izbor $c=1{,}23n+32$ iz~\cite{graf2020}: dodatak od 32 ćelije
+pomaže malim skupovima, za koje je prelaz blaži.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/xor_peeling.png}
+\caption{Xor filter: udio uspješnih izgradnji iz prvog pokušaja u zavisnosti od
+veličine niza $c/n$. Tačkasta linija je teorijski prag $\approx1{,}222$, a isprekidana
+korištena vrijednost $1{,}23$.}
+\label{fig:xorpeel}
+\end{figure}
+
+\subsection{Primjena na stvarnim podacima: rječnik riječi}
+\label{sec:words}
+Tabela~\ref{tab:words} i slika~\ref{fig:words} prikazuju rezultate na rječniku
+(odjeljak~\ref{sec:words-data}). Nijedan filter nije dao lažno negativan odgovor.
+Sve izmjerene stope greške su unutar približno $2\sigma$ od teorijskih, iako ključevi
+više nisu slučajni brojevi nego stvarne riječi sa zajedničkim prefiksima i sufiksima,
+što potvrđuje da heširanje uspješno uklanja strukturu ulaza.
+
+\begin{table}[t]
+\caption{Rječnik engleskih riječi: $|S|=185\,052$ riječi, 185\,053 upita van skupa.
+„Očekivano“ je broj lažno pozitivnih po teorijskoj stopi.}
+\label{tab:words}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Filter & Memorija & b/k & Lažno neg. & Lažno poz. & Očekivano & FPR \\
+\midrule
+\texttt{unordered\_set} (tačno) & 11\,512\,KB & 509,6 & 0 & 0 & 0 & 0 \\
+\midrule
+Bloom10  & 225,9\,KB & 10,00 & 0 & 1\,506 & 1\,516 & 0,814\,\% \\
+Bloom16  & 361,4\,KB & 16,00 & 0 & 94    & 85    & 0,051\,\% \\
+Cuckoo8  & 190,2\,KB & 8,42  & 0 & 5\,494 & 5\,444 & 2,969\,\% \\
+Cuckoo12 & 285,3\,KB & 12,63 & 0 & 365   & 343   & 0,197\,\% \\
+Cuckoo16 & 380,5\,KB & 16,84 & 0 & 22    & 21    & 0,012\,\% \\
+Xor8     & 222,3\,KB & 9,84  & 0 & 669   & 723   & 0,362\,\% \\
+Xor16    & 444,6\,KB & 19,68 & 0 & 4     & 3     & 0,002\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/words.png}
+\caption{Stopa lažno pozitivnih (log skala) i memorija po ključu na rječniku
+engleskih riječi.}
+\label{fig:words}
+\end{figure}
+
+Ušteda memorije je velika: Xor8 zauzima 222\,KB, što je 52 puta manje od
+\texttt{std::unordered\_set} i 7,7 puta manje od samog teksta riječi, uz grešku od
+0,36\,\%. Za pravopis to znači da bi se od svakih 1\,000 pogrešno napisanih riječi
+približno 4 propustile kao ispravne. Primjeri lažno pozitivnih riječi (npr.
+„orchestrate“ i „snowless“ za Cuckoo8, „attain“ za Xor8) su obične riječi iz
+druge polovine rječnika, jer filter nema nikakvo znanje o jeziku, nego samo o heševima.
+Demonstracija takođe potvrđuje brisanje: nakon brisanja riječi „teian“ iz Cuckoo12
+filtera upit za nju vraća „ne“.
+
+\subsection{Poređenje sa referentnim implementacijama}
+\label{sec:ref}
+Tabela~\ref{tab:ref} i slika~\ref{fig:ref} porede naše implementacije sa kodom
+autora~\cite{xorsingleheader,efficientcuckoo,fastfiltercpp} na istih $n=985\,000$
+ključeva i $10^7$ upita. Memorija i stopa grešaka se poklapaju do statističkog šuma;
+male razlike u memoriji kod Cuckoo filtera potiču od drugačijeg zaokruživanja broja
+kanti. Upiti su istog reda veličine kao kod visoko optimizovanih referentnih verzija: naši
+upiti za ključ van skupa su 6 do 28\,\% sporiji, a najveća razlika (oko 45 do 50\,\%) je kod
+upita za ključ iz skupa u Bloom filteru. Izgradnja našeg Xor filtera je 1,3 do 1,5 puta
+sporija, jer referentna verzija ima dodatne optimizacije za bolje korištenje keša. Referentni Binary Fuse filter postiže
+istu grešku kao Xor8 sa 9,05 umjesto 9,84 b/k i 1,7 puta bržom izgradnjom, što ga čini
+prirodnim sljedećim korakom (odjeljak~\ref{sec:zakljucak}).
+
+\begin{table}[t]
+\caption{Naše (N) i referentne (R) implementacije, $n=985\,000$, $10^7$ upita. Vremena su u ns.}
+\label{tab:ref}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{b/k} & \multicolumn{2}{c}{FPR [\%]} & \multicolumn{2}{c}{izgradnja} & \multicolumn{2}{c}{upit $\notin S$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Filter & N & R & N & R & N & R & N & R \\
+\midrule
+Bloom10  & 10,00 & 10,00 & 0,823  & 0,819  & 10,0 & 9,9  & 22,0 & 20,0 \\
+Bloom16  & 16,00 & 16,00 & 0,0462 & 0,0462 & 20,5 & 16,5 & 23,8 & 21,5 \\
+Cuckoo12 & 12,63 & 12,77 & 0,183  & 0,185  & 44,1 & 36,8 & 6,2  & 5,5 \\
+Cuckoo16 & 16,84 & 17,03 & 0,0113 & 0,0116 & 47,8 & 38,5 & 8,6  & 6,7 \\
+Xor8     & 9,84  & 9,84  & 0,389  & 0,389  & 84,5 & 57,8 & 4,7  & 4,2 \\
+Xor16    & 19,68 & 19,68 & 0,00147 & 0,00145 & 78,7 & 60,8 & 9,0 & 8,4 \\
+BinaryFuse8 & / & 9,05 & / & 0,392 & / & 48,6 & / & 3,8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/reference_comparison.png}
+\caption{Naše implementacije (plavo) i referentne implementacije autora (narandžasto):
+memorija, stopa lažno pozitivnih, izgradnja i upit van skupa.}
+\label{fig:ref}
+\end{figure}
+
+%% ===========================================================================
+\section{Diskusija}
+\label{sec:diskusija}
+%% ===========================================================================
+
+\subsection{Koji filter kada?}
+Na pitanje sa prve vježbe (koji filter i kada) rezultati daju sljedeći odgovor,
+sažet u tabeli~\ref{tab:preporuka}.
+
+\begin{itemize}
+  \item \textbf{Xor filter} je najbolji izbor kada je skup poznat unaprijed i rijetko se
+        mijenja: najmanja memorija za zadanu grešku i najbrži upiti dok filter staje u
+        keš. Tipični primjeri su filteri uz nepromjenjive datoteke u LSM-stablima,
+        liste zabranjenih URL-ova koje se periodično ponovo grade i statički rječnici.
+        Cijena je najskuplja izgradnja, koju treba platiti ponovo pri svakoj promjeni.
+  \item \textbf{Cuckoo filter} je izbor kada je potrebno \emph{brisanje} ili dinamičko
+        umetanje uz poznatu gornju granicu broja elemenata, i kada je tražena greška
+        mala ($\eps\lesssim0{,}3\,\%$, tj. od oko 12 b/k naviše). Za vrlo velike skupove
+        ima najstabilnije vrijeme upita zbog samo dva pristupa memoriji. Treba ga
+        dimenzionisati sa rezervom, jer iznad 90\,\% popunjenosti umetanje postaje
+        skupo.
+  \item \textbf{Bloom filter} je izbor kada je potrebno brzo umetanje bez poznate
+        gornje granice, kada je memorija vrlo ograničena a greška smije biti velika
+        ($\eps\gtrsim0{,}5\,\%$, ispod oko 10 b/k), ili kada su važni jednostavnost i
+        spajanje filtera (unija dva Bloom filtera iste veličine je bitovni OR). Za
+        brze upite treba koristiti blokiranu varijantu~\cite{putze2009,lang2019}.
+\end{itemize}
+
+\begin{table}[t]
+\caption{Preporuka za izbor filtera na osnovu zahtjeva primjene.}
+\label{tab:preporuka}
+\small
+\begin{tabular}{p{0.42\linewidth}p{0.16\linewidth}p{0.32\linewidth}}
+\toprule
+Zahtjev & Preporuka & Obrazloženje \\
+\midrule
+Statičan skup, minimalna memorija & Xor & $1{,}23\lgi$ b/k, 3 pristupa \\
+Brisanje elemenata & Cuckoo & jedini od tri podržava brisanje \\
+Mala greška ($\eps<0{,}3\,\%$), dinamičan skup & Cuckoo & strmija kriva od Bloom filtera \\
+Velika greška ($\eps>0{,}5\,\%$), dinamičan skup & Bloom & bez dodatka od 3 bita \\
+Nepoznat broj elemenata, brza izgradnja & Bloom & 10\,ns po ključu, nema „punog“ stanja \\
+Vrlo veliki skup (izvan keša), brzi upiti & Cuckoo & samo 2 promašaja keša \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Poređenje sa literaturom}
+Naši rezultati za Xor filter se slažu sa~\cite{graf2020}: Xor je i manji i brži od
+klasičnih Bloom i Cuckoo filtera. Rezultati za Cuckoo filter potvrđuju prag
+popunjenosti od 95\,\% i dva pristupa memoriji iz~\cite{fan2014}. Prelaz u kojem Cuckoo
+postaje bolji od Bloom filtera kod nas je pri oko $\eps\approx0{,}35\,\%$, a ne pri
+3\,\% kao u~\cite{fan2014}, jer nismo implementirali kompresiju kanti
+(\emph{semi-sorting}), koja štedi jedan bit po otisku. Lang i
+saradnici~\cite{lang2019} i Schmidt i saradnici~\cite{schmidt2021} zaključuju da je
+Bloom najbrži za upite, dok je kod nas najsporiji. Razlika je u implementaciji: oni
+koriste blokirane i vektorizovane Bloom filtere, kod kojih su svi biti jednog ključa u
+jednoj liniji keša, dok mi mjerimo klasičnu varijantu sa $k$ nezavisnih pozicija. Naš
+eksperiment sa brojem heš funkcija pokazuje upravo zašto je ta optimizacija važna:
+vrijeme upita raste linearno sa $k$.
+
+\subsection{Ograničenja}
+Rezultate treba tumačiti uz nekoliko ograničenja. Mjerenja brzine su izvršena na jednom
+računaru i jednoj niti, pa apsolutne vrijednosti zavise od procesora i veličine keša,
+iako bi relativni odnosi trebalo da ostanu slični. Računar nije bio izolovan od drugih
+procesa, što unosi šum u vremena; medijan više ponavljanja ga ublažava, ali ne
+uklanja. Sintetički ključevi su uniformno slučajni, a stvarni skup je samo jedan
+(rječnik); eksperiment sa riječima ipak pokazuje da heširanje uklanja strukturu
+ulaza. Konačno, Bloom filter je u klasičnoj, a ne u blokiranoj varijanti, i nijedna
+implementacija ne koristi SIMD instrukcije za više upita odjednom.
+
+%% ===========================================================================
+\section{Zaključak i moguća proširenja}
+\label{sec:zakljucak}
+%% ===========================================================================
+
+U radu smo implementirali tri probabilistička filtera (Bloom, Cuckoo i Xor) kao
+biblioteku u jeziku C++17, provjerili njihovu ispravnost testovima i poređenjem sa
+referentnim implementacijama autora, te ih eksperimentalno uporedili. Izmjerene stope
+grešaka se u svim eksperimentima poklapaju sa teorijskim formulama, kako na
+sintetičkim ključevima tako i na stvarnom rječniku od 370\,105 riječi, a memorija je
+tačno ona iz teorije. Naše implementacije su po brzini upita bliske referentnim (upiti van skupa su
+6 do 28\,\% sporiji), a po memoriji i tačnosti praktično identične.
+
+Glavni zaključak je da nijedan filter nije najbolji u svemu i da se izbor svodi na
+kompromis između memorije, brzine i fleksibilnosti. Xor filter je najmanji (faktor 1,23
+iznad donje granice) i najbrži za upite dok staje u keš, ali je statičan i najskuplji
+za izgradnju. Cuckoo filter podržava brisanje, najstabilniji je za vrlo velike skupove i
+bolji od Bloom filtera za greške manje od oko 0,35\,\%, ali mu cijena umetanja
+eksplodira iznad 90\,\% popunjenosti. Klasični Bloom filter je najjednostavniji i najbrži
+za izgradnju, ali troši 44\,\% više memorije od minimuma i najsporiji je za upite.
+
+\paragraph{Moguća proširenja}
+\begin{itemize}
+  \item \textbf{Blokirani Bloom filter}~\cite{putze2009} i varijanta sa SIMD
+        instrukcijama~\cite{lang2019}, da bi se provjerilo koliko se zaostatak Bloom
+        filtera u brzini može nadoknaditi.
+  \item \textbf{Binary Fuse}~\cite{graf2022} i \textbf{Ribbon}~\cite{dillinger2021}
+        filteri, koji se donjoj granici približavaju više od Xor filtera; referentni
+        Binary Fuse filter je u našem poređenju već pokazao 8\,\% manju memoriju i
+        1,7 puta bržu izgradnju.
+  \item \textbf{Semi-sorting} kanti u Cuckoo filteru~\cite{fan2014} i filteri sa
+        brojanjem i promjenom veličine, poput Quotient filtera~\cite{bender2012}.
+  \item \textbf{Dodatni stvarni skupovi}, kako je planirano na početku rada: liste
+        zlonamjernih URL-ova i heševi procurjelih lozinki, te mjerenje u stvarnom
+        sistemu, npr. kao filter ispred skupog čitanja s diska u jednostavnom LSM
+        skladištu.
+  \item \textbf{Paralelna izgradnja} i grupni (\emph{batched}) upiti sa
+        softverskim predučitavanjem (\emph{prefetch}), koji skrivaju kašnjenje
+        memorije kod velikih skupova.
+  \item \textbf{Otpornost na napade}: upotreba tajnog seed-a i kriptografskih heš
+        funkcija u primjenama gdje napadač može birati ulaze tako da poveća grešku filtera.
+\end{itemize}
+
+%% ===========================================================================
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

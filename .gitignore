@@ -1,4 +1,12 @@
 build/
 __pycache__/
 .vscode/
-report/
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.blg
+report/*.bbl
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
