@@ -14,6 +14,7 @@
 \usepackage[noend]{algpseudocode}
 \usepackage{listings}
 \usepackage{multirow}
+\usepackage{placeins}              % \FloatBarrier: slike i tabele ostaju u svom odjeljku
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
 
@@ -21,11 +22,14 @@
 \newcommand{\repourl}{\url{https://github.com/icvrk1/Probabilistic-Filters}}
 
 %% Bosanski nazivi za elemente koje acmart i algorithmicx ne prevode sami.
+\makeatletter
 \AtBeginDocument{%
+  \def\andify{\nxandlist{\unskip, }{\unskip{} i~}{\unskip{} i~}}%  "A, B i C" umjesto "A, B, and C"
   \renewcommand\keywordsname{Ključne riječi}%
   \renewcommand\figurename{Slika}%
   \renewcommand\tablename{Tabela}%
   \captionsetup[figure]{name={Slika}}}
+\makeatother
 \addto\captionsbosnian{\renewcommand\figurename{Slika}\renewcommand\tablename{Tabela}}
 \floatname{algorithm}{Algoritam}
 \renewcommand{\lstlistingname}{Listing}
@@ -68,20 +72,8 @@
 \subtitle{Implementacija i eksperimentalno poređenje Bloom, Cuckoo i Xor filtera}
 
 \author{Ilma Cvrk}
-\affiliation{%
-  \institution{Elektrotehnički fakultet, Univerzitet u Sarajevu}
-  \city{Sarajevo}
-  \country{Bosna i Hercegovina}}
 \author{Tarik Fetahović}
-\affiliation{%
-  \institution{Elektrotehnički fakultet, Univerzitet u Sarajevu}
-  \city{Sarajevo}
-  \country{Bosna i Hercegovina}}
 \author{Imran Vlajčić}
-\affiliation{%
-  \institution{Elektrotehnički fakultet, Univerzitet u Sarajevu}
-  \city{Sarajevo}
-  \country{Bosna i Hercegovina}}
 
 \renewcommand{\shortauthors}{Cvrk, Fetahović i Vlajčić}
 \authorsaddresses{}
@@ -140,6 +132,9 @@ Cuckoo filter, Xor filter, lažno pozitivni odgovori, heširanje, eksperimentaln
 
 \maketitle
 
+%% Prva strana sadrži samo naslov, autore i sažetak; uvod počinje na novoj strani.
+\clearpage
+
 %% ===========================================================================
 \section{Uvod}
 \label{sec:uvod}
@@ -196,6 +191,7 @@ U ovom radu:
 Odjeljak~\ref{sec:literatura} daje pregled literature, a odjeljak~\ref{sec:teorija}
 teorijsku obradu sve tri strukture.
 
+\FloatBarrier
 %% ===========================================================================
 \section{Pregled literature}
 \label{sec:literatura}
@@ -267,9 +263,11 @@ radova~\cite{lang2019,schmidt2021}, implementiramo klasični (neblokirani) Bloom
 jer je to varijanta koja se najčešće koristi i predaje, pa rezultate za Bloom treba
 čitati kao rezultate za tu osnovnu verziju.
 
+\FloatBarrier
 %% ===========================================================================
 \section{Teorijska osnova}
 \label{sec:teorija}
+\suppressfloats[t]
 %% ===========================================================================
 
 \subsection{Definicija problema}
@@ -515,9 +513,11 @@ Xor & $1{,}23\,L$ & 8,6 & 3 & ne (statičan) & ne \\
 \end{tabular}
 \end{table}
 
+\FloatBarrier
 %% ===========================================================================
 \section{Implementacija}
 \label{sec:implementacija}
+\suppressfloats[t]
 %% ===========================================================================
 
 \subsection{Alati, biblioteke i repozitorij}
@@ -756,6 +756,7 @@ koja daje lažno pozitivan odgovor i objašnjava zašto. Četvrti pogled prikazu
 rezultate mjerenja iz odjeljka~\ref{sec:rezultati}. Vizualizaciju smo koristili na
 prezentacijama i za otklanjanje grešaka.
 
+\FloatBarrier
 %% ===========================================================================
 \section{Skupovi podataka i metodologija}
 \label{sec:podaci}
@@ -815,6 +816,7 @@ GCC~13 i opcijama \texttt{-O3 -march=native}. Svi neobrađeni rezultati su u
 direktoriju \texttt{results/} repozitorija, a grafovi se mogu ponovo nacrtati
 skriptom \texttt{scripts/plot\_results.py}.
 
+\FloatBarrier
 %% ===========================================================================
 \section{Rezultati}
 \label{sec:rezultati}
@@ -1094,6 +1096,7 @@ memorija, stopa lažno pozitivnih, izgradnja i upit van skupa.}
 \label{fig:ref}
 \end{figure}
 
+\FloatBarrier
 %% ===========================================================================
 \section{Diskusija}
 \label{sec:diskusija}
@@ -1164,6 +1167,7 @@ uklanja. Sintetički ključevi su uniformno slučajni, a stvarni skup je samo je
 ulaza. Konačno, Bloom filter je u klasičnoj, a ne u blokiranoj varijanti, i nijedna
 implementacija ne koristi SIMD instrukcije za više upita odjednom.
 
+\FloatBarrier
 %% ===========================================================================
 \section{Zaključak i moguća proširenja}
 \label{sec:zakljucak}
